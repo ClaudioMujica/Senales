@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.60</title>
+<title>Señales B4.61</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.60 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.61 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5737,6 +5737,37 @@ body #hoy-bar #mh-btn + button.r60::before{display:block}
     if(e.target.closest("button")) return;
     const f=e.target.closest(".it"), a=f&&f.querySelector("button.ir"); if(a) a.click();
   });
+})();
+</script>
+<style id="b461-ir">
+/* 46 (B4.61) un toque siempre lleva a la señal, esté en la categoría que esté. Borrar este bloque y su script lo revierte. */
+#panel .opc,#panel .rr,#panel .panel-item{cursor:pointer}
+</style>
+<script id="b461-js">
+(function(){
+  const panel=document.getElementById("panel");
+  /* las que estás operando: cambiar de categoría y marcar la fila de la tabla (antes solo se marcaba la tarjeta) */
+  const f0=fila34;
+  fila34=function(){ if(marca34&&marca34.k==="op"){ const f=document.getElementById("r-"+marca34.id); if(f&&activeTab===marca34.c) return f; } return f0.apply(this,arguments); };
+  const ir0=irAccion;
+  irAccion=function(c,id,k){
+    ir0.apply(this,arguments);
+    if(k!=="op"||!_opRow(c,id)) return;
+    switchTab(c); focusId=id; renderTabla(); barra34();
+    requestAnimationFrame(()=>setTimeout(()=>{ const f=pintarMarca34(true); if(f) f.scrollIntoView({block:"center",behavior:"smooth"}); },60));
+  };
+  const tipo=(c,id,rap)=>{ const r=_opRow(c,id); return r&&opActivo(r)?"op":rap?"rap":"largo"; };
+  navigateTo=function(c,id){ if(_opRow(c,id)) irAccion(c,id,tipo(c,id,false)); };
+  /* tocar la tarjeta o el nombre en el panel lleva a la señal; los botones siguen haciendo lo suyo */
+  panel.addEventListener("click",e=>{
+    if(e.target.closest("button,summary,input,select,textarea,label,a,.opc-mas,[onclick*='abrirNota']")) return;
+    const card=e.target.closest(".opc,.rr,.panel-item"); if(!card) return;
+    let m=null;
+    for(const el of [card,...card.querySelectorAll("[onclick]")]){ m=(el.getAttribute("onclick")||"").match(/\('([^']+)',\s*(\d+)/); if(m) break; }
+    if(!m||!_opRow(m[1],+m[2])) return;
+    e.stopPropagation(); e.preventDefault();
+    irAccion(m[1],+m[2],tipo(m[1],+m[2],card.matches(".rr")));
+  },true);
 })();
 </script>
 </body>
