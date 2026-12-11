@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.61</title>
+<title>Señales B4.62</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.61 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.62 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -4074,7 +4074,7 @@ saveData(); renderTabla(); renderPanel();
       ||(p.nIQ+" "+p.nTV+" "+p.nBN).toLowerCase().includes(q)||notasDeFila(cat,r.id).some(n=>n.texto.toLowerCase().includes(q)); });
     const k=cat+"|"+q, total=Math.max(1,Math.ceil(l.length/N)), meta=highlightId||focusId;
     // si te mandan a una fila de otra página, va a esa página
-    if(meta&&cat+":"+meta!==visto){ const i=l.findIndex(o=>o.r.id===meta); if(i>=0) pag[k]=Math.floor(i/N); visto=cat+":"+meta; }
+    if(meta&&(window.yendo62||cat+":"+meta!==visto)){ const i=l.findIndex(o=>o.r.id===meta); if(i>=0) pag[k]=Math.floor(i/N); visto=cat+":"+meta; }
     const p=Math.min(pag[k]||0,total-1); pag[k]=p;
     info={k,p,total,n:l.length,desde:p*N};
     return l.slice(p*N,p*N+N);
@@ -5768,6 +5768,35 @@ body #hoy-bar #mh-btn + button.r60::before{display:block}
     e.stopPropagation(); e.preventDefault();
     irAccion(m[1],+m[2],tipo(m[1],+m[2],card.matches(".rr")));
   },true);
+})();
+</script>
+<script id="b462-js">
+/* 47 (B4.62) ir a una señal siempre salta a su página y la deja a la vista, aunque ya la hayas abierto antes. */
+(function(){
+  let turno=0;
+  /* si tocás o deslizás, la app deja de acomodar */
+  ["touchstart","wheel"].forEach(ev=>document.addEventListener(ev,()=>{ turno++; },{passive:true,capture:true}));
+  function centrar(){
+    const f=pintarMarca34(false); if(!f) return;
+    for(let c=f.parentElement;c&&c!==document.body;c=c.parentElement){
+      const o=getComputedStyle(c).overflowY;
+      if((o==="auto"||o==="scroll")&&c.scrollHeight>c.clientHeight+2){
+        const r=f.getBoundingClientRect(), m=c.getBoundingClientRect(), d=(r.top+r.height/2)-(m.top+m.height/2);
+        if(Math.abs(d)>40) c.scrollTop+=d;
+        break;
+      }
+    }
+    const r=f.getBoundingClientRect();
+    if(r.top<0||r.bottom>innerHeight) window.scrollBy(0,r.top+r.height/2-innerHeight/2);
+  }
+  const ir=irAccion;
+  irAccion=function(c,id,k){
+    const t=++turno;
+    window.yendo62=true;
+    try{ ir.apply(this,arguments); } finally{ window.yendo62=false; }
+    /* red de seguridad: en iPad el desplazamiento suave a veces no llega */
+    [420,950].forEach(ms=>setTimeout(()=>{ if(t===turno&&marca34&&marca34.id===id&&marca34.c===c) centrar(); },ms));
+  };
 })();
 </script>
 </body>
