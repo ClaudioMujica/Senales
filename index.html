@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.63</title>
+<title>Señales B4.64</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.63 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.64 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5800,11 +5800,14 @@ body #hoy-bar #mh-btn + button.r60::before{display:block}
 })();
 </script>
 <style id="b463-volver">
-/* 48 (B4.63) el nombre en la barra de abajo vuelve a la señal que estás accionando. Borrar este bloque y su script lo revierte. */
-#acc34 .t{cursor:pointer;position:relative;padding-right:30px !important;transition:opacity .16s,transform .16s}
-#acc34 .t:active{opacity:.7;transform:scale(.97)}
-#acc34 .t::before{content:"";position:absolute;inset:-9px -10px}
-#acc34 .t::after{content:"\21A9";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--mc,#d9b44a)}
+/* 48 (B4.64) el nombre en la barra de abajo es el botón para volver a la señal: cápsula con mira. Borrar este bloque y su script lo revierte. */
+#acc34 .t{cursor:pointer;position:relative;box-sizing:border-box;min-height:42px;display:flex !important;flex-direction:column;justify-content:center;
+ padding:4px 18px 4px 44px !important;border-radius:999px;border:1px solid rgba(255,255,255,.13);background:rgba(255,255,255,.04);
+ transition:background .18s,border-color .18s,transform .16s}
+#acc34 .t:active{background:rgba(255,255,255,.1);border-color:var(--mc,#d9b44a);transform:scale(.98)}
+#acc34 .t::before{content:"";position:absolute;inset:-7px -4px}
+#acc34 .t::after{content:"";position:absolute;left:14px;top:50%;width:20px;height:20px;margin-top:-10px;background:var(--mc,#d9b44a);
+ -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='black' stroke='none'/%3E%3Cpath d='M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.6' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='6.5'/%3E%3Ccircle cx='12' cy='12' r='2' fill='black' stroke='none'/%3E%3Cpath d='M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22'/%3E%3C/svg%3E") center/contain no-repeat}
 </style>
 <script id="b463-js">
 document.getElementById("acc34").addEventListener("click",e=>{
