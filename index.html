@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.62</title>
+<title>Señales B4.63</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.62 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.63 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5798,6 +5798,19 @@ body #hoy-bar #mh-btn + button.r60::before{display:block}
     [420,950].forEach(ms=>setTimeout(()=>{ if(t===turno&&marca34&&marca34.id===id&&marca34.c===c) centrar(); },ms));
   };
 })();
+</script>
+<style id="b463-volver">
+/* 48 (B4.63) el nombre en la barra de abajo vuelve a la señal que estás accionando. Borrar este bloque y su script lo revierte. */
+#acc34 .t{cursor:pointer;position:relative;padding-right:30px !important;transition:opacity .16s,transform .16s}
+#acc34 .t:active{opacity:.7;transform:scale(.97)}
+#acc34 .t::before{content:"";position:absolute;inset:-9px -10px}
+#acc34 .t::after{content:"\21A9";position:absolute;right:4px;top:50%;transform:translateY(-50%);font-size:16px;color:var(--mc,#d9b44a)}
+</style>
+<script id="b463-js">
+document.getElementById("acc34").addEventListener("click",e=>{
+  if(!e.target.closest(".t")||!marca34) return;
+  irAccion(marca34.c,marca34.id,marca34.k);
+});
 </script>
 </body>
 </html>
