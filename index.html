@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.50</title>
+<title>Señales B4.51</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.50 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.51 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5484,10 +5484,11 @@ td.td-os{filter:saturate(.65) brightness(.95)}
 </script>
 <style id="b450-salto">
 /* 39 (B4.50) atenuado sutil por clasificación y aviso de cambio de categoría. Borrar este bloque y su script lo revierte. */
-#tabla-wrap-outer tr.q50 > td:not(.td-rev):not(.td-accion){filter:brightness(.8) saturate(.85)}
-#tabla-wrap-outer tr.q50 > td.td-accion{filter:brightness(.92)}
+#tabla-wrap-outer tr.q50 > td:not(.td-rev):not(.td-accion){filter:brightness(.6) saturate(.55)}
+#tabla-wrap-outer tr.q50 > td.td-accion{filter:brightness(.74)}
 #tabla-wrap-outer tr.q50:active > td{filter:none}
-#tabla-wrap-outer tr.f50 > td.td-accion{box-shadow:inset 3px 0 0 var(--oro,#d9b44a)}
+#tabla-wrap-outer tr.f50 > td.td-accion{box-shadow:inset 4px 0 0 var(--oro,#d9b44a);background-image:linear-gradient(90deg,rgba(217,180,74,.22),rgba(217,180,74,0) 75%) !important}
+#tabla-wrap-outer tr.f50 > td.td-accion .acc-name{color:#fff;font-weight:800}
 #acc34 button.sig.salto{background:var(--oro,#d9b44a) !important;border-color:var(--oro,#d9b44a) !important;color:#0e1116 !important}
 #acc34 .lista50{position:absolute;right:12px;bottom:calc(100% + 6px);white-space:nowrap;font-size:11px;font-weight:800;color:var(--ok,#57b583);background:rgba(24,30,39,.97);border:1px solid rgba(87,181,131,.45);border-radius:12px;padding:3px 10px;pointer-events:none}
 </style>
@@ -5498,7 +5499,7 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   function matizar(){
     document.querySelectorAll('#tabla-wrap-outer tr[id^="r-"]').forEach(tr=>{
       const r=_opRow(activeTab,+tr.id.slice(2)); if(!r) return;
-      const fuerte=r.os==="P1"||medalla(r)==="ORO";
+      const fuerte=/^P[123]$/.test(r.os)||medalla(r)==="ORO";
       const vivo=opActivo(r)||(habil34(activeTab)&&_tocaHoy(r))||tr.classList.contains("marca34");
       tr.classList.toggle("f50",fuerte);
       tr.classList.toggle("q50",!vivo&&!fuerte&&(!r.os||r.os==="LP"));
