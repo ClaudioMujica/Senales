@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.42</title>
+<title>Señales B4.43</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.42 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.43 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5331,6 +5331,35 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   setPanelMode=function(m){ if(m==="revision") sub[revTab]="hoy"; renderPanel(); document.getElementById("panel").scrollTop=0; };
   const t=renderTabla; renderTabla=function(){ const antes=ultimaTab; t.apply(this,arguments); if((activeTab==="RAPIDO"?"rapido":"largo")!==antes) renderPanel(); };
   renderPanel();
+})();
+</script>
+
+<style id="b443-asa">
+/* 34 (B4.43) FLECHITA: guarda o muestra el panel derecho. Borrar este bloque lo revierte. */
+#asa41{flex:0 0 22px;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:0;margin:0;border:none;border-left:1px solid var(--ln);border-right:1px solid var(--ln);border-radius:0;background:var(--f1);color:var(--t2);font-size:14px;cursor:pointer;position:relative;z-index:7}
+#asa41::before{content:"";position:absolute;top:0;bottom:0;left:-8px;right:-4px}
+#asa41 i{font-style:normal;font-size:10px;font-weight:800;color:#ff8a80;writing-mode:vertical-rl;letter-spacing:.5px}
+#main.sinpanel #panel-outer{display:none !important}
+#main.sinpanel #tabla-wrap-outer{flex:1 1 auto !important;width:auto !important;max-width:none !important}
+#panel.v41 .panel-title > span:last-child{display:none}
+#panel.v41 .panel-title > span:only-child{display:inline}
+</style>
+<script id="b443-js">
+(function(){
+  const main=document.getElementById("main"), lado=document.getElementById("panel-outer");
+  const asa=document.createElement("button"); asa.id="asa41"; main.insertBefore(asa,lado);
+  let oculto=false; try{ oculto=localStorage.getItem("senales_panel_oculto")==="1"; }catch(e){}
+  function pintar(){
+    main.classList.toggle("sinpanel",oculto);
+    const n=document.querySelectorAll("#notas41 .ntri-item").length;
+    asa.innerHTML=(oculto?"◂":"▸")+(oculto&&n?`<i>⚠ ${n} CRÍTICAS</i>`:"");
+    asa.setAttribute("aria-label",oculto?"Mostrar panel":"Guardar panel");
+  }
+  function poner(v){ oculto=v; try{ localStorage.setItem("senales_panel_oculto",v?"1":"0"); }catch(e){} pintar(); window.dispatchEvent(new Event("resize")); }
+  asa.onclick=()=>poner(!oculto);
+  const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); pintar(); };
+  const m=setPanelMode; setPanelMode=function(x){ if(x==="revision"&&oculto) poner(false); m.apply(this,arguments); };
+  renderPanel(); window.dispatchEvent(new Event("resize"));
 })();
 </script>
 </body>
