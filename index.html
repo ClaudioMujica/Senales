@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.47</title>
+<title>Señales B4.49</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.47 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.49 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5448,6 +5448,38 @@ td.td-os{filter:saturate(.65) brightness(.95)}
       (filas.length?[...filas].slice(0,8):[bloque]).forEach(f=>mover(f,[{opacity:0,transform:"translateY(-10px) scale(.98)"},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:320,delay:35*i++}));
     });
   });
+})();
+</script>
+<style id="b449-icono">
+/* 38 (B4.49) sin banda ni cartel: un solo botón de vidrio, siempre en el mismo lugar, que no tapa datos. Borrar este bloque lo revierte. */
+#asa41,#guarda44{display:none !important}
+#hoy-bar{display:flex !important}
+#hoy-bar #lado49{order:3 !important;flex:0 0 36px !important;width:36px;height:28px;min-height:28px;padding:0 !important;margin:0 0 0 8px !important;position:relative;display:inline-flex;align-items:center;justify-content:center;border-radius:10px !important;
+  background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)) !important;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.16) !important;color:var(--t1) !important;transition:transform .16s,background-color .2s}
+#hoy-bar #lado49:active{transform:scale(.92)}
+#lado49::before{content:"";position:absolute;inset:-9px -7px}
+#lado49 svg{width:18px;height:18px}
+#lado49 .hoja{fill:currentColor;opacity:.55;transition:opacity .3s}
+#lado49.cerrado .hoja{opacity:0}
+#lado49 em{position:absolute;top:-6px;right:-6px;min-width:15px;height:15px;line-height:15px;border-radius:8px;background:#e5484d;color:#fff;font-size:9px;font-style:normal;font-weight:800}
+</style>
+<script id="b449-js">
+(function(){
+  const bar=document.getElementById("hoy-bar"), main=document.getElementById("main"), asa=document.getElementById("asa41");
+  const b=document.createElement("button"); b.id="lado49";
+  b.onclick=e=>{ e.stopPropagation(); asa.click(); };
+  function pintar(){
+    const cerrado=main.classList.contains("sinpanel"), n=document.querySelectorAll("#notas41 .ntri-item").length;
+    const html=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3.5"/><path d="M15 4v16"/><path class="hoja" stroke="none" d="M15 4.8h2.7a2.5 2.5 0 0 1 2.5 2.5v9.4a2.5 2.5 0 0 1-2.5 2.5H15z"/></svg>`+(cerrado&&n?`<em>${n}</em>`:"");
+    if(b.dataset.v!==cerrado+"|"+n){ b.dataset.v=cerrado+"|"+n; b.innerHTML=html; }
+    b.classList.toggle("cerrado",cerrado);
+    b.setAttribute("aria-label",cerrado?"Ver panel"+(n?`, ${n} notas críticas`:""):"Guardar panel");
+    if(!bar.contains(b)) bar.appendChild(b);
+  }
+  new MutationObserver(pintar).observe(bar,{childList:true});
+  new MutationObserver(pintar).observe(main,{attributes:true,attributeFilter:["class"]});
+  const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); pintar(); };
+  pintar();
 })();
 </script>
 </body>
