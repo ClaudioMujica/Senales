@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.53</title>
+<title>Señales B4.54</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.53 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.54 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -3566,6 +3566,7 @@ function importarDatos(){
         const backup = JSON.parse(ev.target.result);
         if(!backup.data) { alert("Archivo inválido."); return; }
         if(!confirm("¿Restaurar copia? Se reemplazarán todos los datos actuales.")) return;
+        if(backup.copia) localStorage.setItem("senales_copia_n",backup.copia);
         data = backup.data;
         revisiones = backup.revisiones || {P1:null,P2:null,P3:null,LP:null};
         ganancias = backup.ganancias || [];
@@ -5550,6 +5551,47 @@ td.td-os{filter:saturate(.65) brightness(.95)}
     if(hoy!==dia && !document.querySelector('#mh.on') && ![...document.querySelectorAll('[id*=modal]:not([id*=modal-])')].some(m=>getComputedStyle(m).display!=='none') && !/^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)){ location.reload(); return; }
     refrescar();
   });
+})();
+</script>
+<style id="b454-copias">
+/* 42 (B4.54) copias numeradas y aviso de versión nueva. Borrar este bloque y su script lo revierte. */
+#actualizar54{position:fixed;left:50%;top:6px;transform:translateX(-50%);z-index:1200;min-height:36px;padding:0 18px;border:0;border-radius:18px;background:var(--oro,#d9b44a);color:#0e1116;font-size:12px;font-weight:800;box-shadow:0 4px 18px rgba(0,0,0,.45)}
+</style>
+<script id="b454-js">
+(function(){
+  /* copias: 01 a 50 y vuelve a 01 */
+  const K="senales_copia_n", dos=n=>String(n).padStart(2,"0");
+  const boton=()=>document.querySelector('button[onclick="exportarDatos()"]');
+  function rotulo(){
+    const b=boton(), n=+localStorage.getItem(K)||0; if(!b||!n) return;
+    const w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT); let t;
+    while((t=w.nextNode())) if(/COPIA/.test(t.nodeValue)){ t.nodeValue=t.nodeValue.replace(/COPIA( \d+)?/,"COPIA "+dos(n)); return; }
+  }
+  exportarDatos=function(){
+    const n=((+localStorage.getItem(K)||0)%50)+1, ahora=new Date();
+    const dia=`${ahora.getFullYear()}-${dos(ahora.getMonth()+1)}-${dos(ahora.getDate())}`;
+    const backup={ data, revisiones, ganancias, movimientos:leerMov(), notas, fecha:ahora.toISOString(), copia:n };
+    const url=URL.createObjectURL(new Blob([JSON.stringify(backup)],{type:"application/json"}));
+    const a=document.createElement("a");
+    a.href=url; a.download=`senales_copia_${dos(n)}_${dia}_${dos(ahora.getHours())}h${dos(ahora.getMinutes())}.json`;
+    a.click(); URL.revokeObjectURL(url);
+    localStorage.setItem(K,n); rotulo();
+  };
+  rotulo();
+  /* versión nueva: se consulta al abrir y al volver a la app */
+  const ver=t=>{ const m=(t||"").match(/Señales B4\.(\d+)/); return m?+m[1]:0; };
+  async function buscar(){
+    if(!location.protocol.startsWith("http")||document.getElementById("actualizar54")) return;
+    try{
+      const r=await fetch(location.pathname+"?chk="+Date.now(),{cache:"no-store"}); if(!r.ok) return;
+      const n=ver(await r.text()); if(n<=ver(document.title)||document.getElementById("actualizar54")) return;
+      const b=document.createElement("button"); b.id="actualizar54"; b.textContent=`ACTUALIZAR A B4.${n}`;
+      b.onclick=()=>location.replace(location.pathname+"?v="+Date.now());
+      document.body.appendChild(b);
+    }catch{}
+  }
+  buscar();
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") buscar(); });
 })();
 </script>
 </body>
