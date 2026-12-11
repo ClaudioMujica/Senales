@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.34</title>
+<title>Señales B4.35</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.34 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.35 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5024,6 +5024,105 @@ function movBorrar(id){ if(!confirm("¿Borrar este movimiento?")) return; guarda
   const r=renderResultados; renderResultados=function(){ r.apply(this,arguments); pinta(); };
 })();
 renderTabs(); renderTabla(); renderPanel();
+</script>
+
+<style id="b435-css">
+/* 30 (B4.35) movimiento: solo transform y opacity, solo al tocar o cuando algo cambia, nada en bucle */
+.onda35,.barr35{position:fixed;pointer-events:none;z-index:2000;will-change:transform,opacity}
+.onda35{width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;background:rgba(255,255,255,.28);animation:onda35 .36s ease-out forwards}
+@keyframes onda35{from{transform:scale(.25);opacity:1}to{transform:scale(1.5);opacity:0}}
+.barr35{border-radius:8px;transform-origin:left center;background:var(--bc);animation:barr35 .55s cubic-bezier(.2,.8,.2,1) forwards}
+@keyframes barr35{0%{transform:scaleX(0);opacity:.45}65%{transform:scaleX(1);opacity:.35}100%{transform:scaleX(1);opacity:0}}
+@keyframes sube35{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes lado35{from{opacity:0;transform:translateX(18px)}to{opacity:1;transform:none}}
+@keyframes ver35{from{opacity:0}to{opacity:1}}
+@keyframes salta35{0%{transform:scale(1)}40%{transform:scale(1.16)}100%{transform:scale(1)}}
+@keyframes crece35{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.sube35{animation:sube35 .26s cubic-bezier(.2,.8,.2,1) backwards}
+.lado35{animation:lado35 .22s cubic-bezier(.2,.8,.2,1) backwards}
+.ver35{animation:ver35 .24s ease-out backwards}
+.salta35{display:inline-block;animation:salta35 .34s ease-out}
+#gan-canvas.crece35{transform-origin:center;animation:crece35 .35s cubic-bezier(.2,.8,.2,1)}
+#mh.nuevo .it{animation:sube35 .28s cubic-bezier(.2,.8,.2,1) backwards;animation-delay:var(--d,0s)}
+#mh.nuevo .sec{animation:ver35 .3s ease-out backwards}
+#mh .barra34 i{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+#acc34 button.sig:active{transform:translateX(4px) scale(.96)}
+#modal.open #modal-izq,#op-overlay.open #op-box{animation:sube35 .22s ease-out backwards}
+#modal.open #modal-der{animation:sube35 .22s ease-out .05s backwards}
+#fab35{position:fixed;right:14px;bottom:14px;z-index:80;display:flex;align-items:center;gap:8px;min-height:50px;padding:0 10px 0 16px;border:none;border-radius:25px;background:#e6a23c;color:#111;font-size:13px;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.5)}
+#fab35 b{display:inline-block;min-width:30px;height:30px;line-height:30px;border-radius:15px;background:#111;color:#e6a23c;text-align:center;font-size:13px;padding:0 4px;box-sizing:border-box}
+body.acc34 #fab35{display:none}
+#panel-outer{padding-bottom:76px !important}
+@media (prefers-reduced-motion:reduce){.onda35,.barr35{display:none}}
+</style>
+<script id="b435-js">
+(function(){
+  const quieto=matchMedia("(prefers-reduced-motion:reduce)");
+  const $=i=>document.getElementById(i);
+  function anim(el,cls,demora){ if(!el||quieto.matches) return; el.classList.remove(cls); void el.offsetWidth; el.style.animationDelay=(demora||0)+"s"; el.classList.add(cls);
+    el.addEventListener("animationend",()=>{ el.classList.remove(cls); el.style.animationDelay=""; },{once:true}); }
+  const cascada=(sel,cls,n,paso)=>[...document.querySelectorAll(sel)].slice(0,n).forEach((e,i)=>anim(e,cls,i*paso));
+  function temporal(div,ms){ document.body.appendChild(div); setTimeout(()=>div.remove(),ms); }
+  /* onda donde apoyás el dedo: confirma el toque aunque la pantalla se redibuje */
+  document.addEventListener("click",e=>{
+    if(quieto.matches||!e.clientX||!e.target.closest("button,.pos-seg,.temp-top,.td-rev,.td-accion")) return;
+    const d=document.createElement("div"); d.className="onda35"; d.style.left=e.clientX+"px"; d.style.top=e.clientY+"px"; temporal(d,400);
+  },true);
+  /* barrido sobre la fila o tarjeta que acabás de revisar */
+  function barrido(el,color){
+    if(!el||quieto.matches) return; const r=el.getBoundingClientRect(); if(!r.height||r.bottom<0||r.top>innerHeight) return;
+    const d=document.createElement("div"); d.className="barr35"; d.style.cssText=`left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;--bc:${color}`; temporal(d,600);
+  }
+  function filaDe(c,i){ const a=`'${c}',${i})`; if(activeTab==="RAPIDO"){ const b=document.querySelector(`#rap-wrap-outer td.td-accion[onclick*="${a}"]`); return b&&b.parentNode; } return activeTab===c?$("r-"+i):null; }
+  const festejo=(c,i,color)=>requestAnimationFrame(()=>barrido(filaDe(c,i),color));
+  const rr=rapRevisar; rapRevisar=function(c,i){ rr.apply(this,arguments); festejo(c,i,"#4dd0e1"); };
+  const rf=revisarFila; revisarFila=function(c,i){ const x=rf.apply(this,arguments); festejo(c,i,"#66bb6a"); return x; };
+  const rd=revisarDelDia; revisarDelDia=function(c,i){ const x=rd.apply(this,arguments); festejo(c,i,"#66bb6a"); return x; };
+  /* barra de acción: al pasar de acción, el nombre entra desde la derecha; al revisar, salta */
+  let ultimo="", lista=false;
+  const b34=barra34; barra34=function(){
+    b34.apply(this,arguments); if(!marca34) { ultimo=""; return; }
+    const k=marca34.c+marca34.id+marca34.k, ok=hecha34();
+    if(k!==ultimo){ anim(document.querySelector("#acc34 .t"),"lado35"); lista=ok; }
+    else if(ok&&!lista){ anim(document.querySelector("#acc34 button.ok"),"salta35"); lista=true; }
+    ultimo=k;
+  };
+  /* panel de acción: cascada al abrir, barra de avance que crece, número que salta si cambió */
+  let antes=0, faltaban="";
+  const pp=pintarPanel34; pintarPanel34=function(mh,secs){
+    pp(mh,secs);
+    const i=mh.querySelector(".barra34 i"), t=mh.querySelector(".cab34 .cab span");
+    if(mh.classList.contains("nuevo")){ mh.querySelectorAll(".it").forEach((e,n)=>e.style.setProperty("--d",Math.min(n,9)*.035+"s")); }
+    if(i&&!quieto.matches){ const fin=i.style.transform, val=+(fin.match(/[\d.]+/)||[0])[0];
+      i.style.transition="none"; i.style.transform=`scaleX(${antes})`; void i.offsetWidth; i.style.transition=""; requestAnimationFrame(()=>i.style.transform=fin); antes=val; }
+    if(t){ if(faltaban&&faltaban!==t.textContent) anim(t,"salta35"); faltaban=t.textContent; }
+  };
+  const ab=mhAbrir; window.mhAbrir=function(){ antes=0; ab(); };
+  /* cambio de pestaña o de vista: las primeras filas aparecen en orden */
+  const st=switchTab; switchTab=function(){
+    const prev=activeTab; st.apply(this,arguments); if(prev===activeTab) return;
+    if(activeTab==="RESULTADOS") anim($("gan-canvas"),"crece35");
+    else if(activeTab==="RAPIDO") cascada("#rap-wrap-outer tbody tr","ver35",10,.025);
+    else cascada("#tbody tr","ver35",10,.025);
+    anim(document.querySelector("#tabs-row .tab-btn.active, #rap-row #rap-tabs .tab-btn.active"),"salta35");
+  };
+  const panelCascada=()=>cascada("#panel-outer .panel-section, #panel-outer .opc, #panel-outer .rr","sube35",8,.035);
+  const pm=setPanelMode; setPanelMode=function(m){ const c=m!==panelMode; pm.apply(this,arguments); if(c) panelCascada(); };
+  const rt=setRevTab; setRevTab=function(t){ const c=t!==revTab; rt.apply(this,arguments); if(c) panelCascada(); };
+  /* botón fijo abajo a la derecha: abre el panel de acción de una */
+  const fab=document.createElement("button"); fab.id="fab35"; fab.type="button"; fab.onclick=()=>mhAbrir(); document.body.appendChild(fab);
+  let pend=false, n0=null;
+  function contar(){ if(pend) return; pend=true; setTimeout(()=>{ pend=false;
+    const n=mhCola().flatMap(s=>s[2]).filter(i=>!i.ok&&i.k!=="op").length;
+    if(n===n0) return; const primera=n0===null; n0=n;
+    fab.innerHTML=`ABRIR PANEL ▸<b>${n||"✓"}</b>`; if(!primera) anim(fab.querySelector("b"),"salta35"); },30); }
+  const t35=renderTabla; renderTabla=function(){ t35.apply(this,arguments); contar(); };
+  const p35=renderPanel; renderPanel=function(){ p35.apply(this,arguments); contar(); };
+  contar(); anim(fab,"sube35",.2);
+  /* contadores de la franja HOY: saltan solo si el número cambió */
+  const vistos={};
+  new MutationObserver(()=>{ document.querySelectorAll("#hoy-bar button").forEach(b=>{ const k=b.textContent.replace(/\d+.*/,""); if(vistos[k]&&vistos[k]!==b.textContent) anim(b,"salta35"); vistos[k]=b.textContent; }); }).observe($("hoy-bar"),{childList:true});
+})();
 </script>
 </body>
 </html>
