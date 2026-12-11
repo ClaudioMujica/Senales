@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.44</title>
+<title>Señales B4.45</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.44 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.45 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5263,7 +5263,7 @@ td.td-os{filter:saturate(.65) brightness(.95)}
 </style>
 <script id="b441-js">
 (function(){
-  const sub={largo:"op",rapido:"hoy"}; let ultimaTab=null;
+  const sub={largo:"op",rapido:"hoy"}, plegado={largo:false,rapido:false}; let ultimaTab=null;
   const prev=renderPanel;
   const P=["P1","P2","P3","LP"];
   const titulo=e=>{ const t=e.querySelector(":scope > .panel-title"); return t?t.textContent.replace(/\s+/g," ").trim().toUpperCase():""; };
@@ -5305,9 +5305,9 @@ td.td-os{filter:saturate(.65) brightness(.95)}
       : [["hoy","PARA HOY",nR],["rev","REVISADAS",cuenta((revisadas[0]||{}).textContent)],["otro","OTRO DÍA",cuenta(otro[0]&&otro[0].querySelector("summary").textContent)],["op","OPERANDO",nOp]];
 
     const nav=document.createElement("div"); nav.id="nav41";
-    nav.innerHTML=`<div class="sel41">`+[["largo","LARGO PLAZO",nL],["rapido","RÁPIDO",nR]].map(([k,t,n])=>`<button data-k="${k}" class="${modo===k?"on":""}">${t}<b>${n}</b></button>`).join("")+`</div><div class="sub41${modo==="rapido"?" r":""}">`+chips.map(([k,t,n])=>`<button data-s="${k}" class="${v===k?"on":""}">${t}<b>${n}</b></button>`).join("")+`</div>`;
+    nav.innerHTML=`<div class="sel41">`+[["largo","LARGO PLAZO",nL],["rapido","RÁPIDO",nR]].map(([k,t,n])=>`<button data-k="${k}" class="${modo===k?"on":""}">${t}<b>${n}</b></button>`).join("")+`</div><div class="sub41${modo==="rapido"?" r":""}">`+chips.map(([k,t,n])=>`<button data-s="${k}" class="${v===k?"on":""}">${t}<b>${n}</b>${v===k?`<i>${plegado[modo]?"▼":"▲"}</i>`:""}</button>`).join("")+`</div>`;
     nav.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{ revTab=x.dataset.k; renderPanel(); panel.scrollTop=0; });
-    nav.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{ sub[revTab]=x.dataset.s; renderPanel(); panel.scrollTop=0; });
+    nav.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{ plegado[revTab]= sub[revTab]===x.dataset.s ? !plegado[revTab] : false; sub[revTab]=x.dataset.s; renderPanel(); panel.scrollTop=0; });
 
     let ver=[];
     if(v==="hoy") ver= modo==="largo"?revision:hoyR;
@@ -5322,13 +5322,14 @@ td.td-os{filter:saturate(.65) brightness(.95)}
       ver=[l];
     }
     ver=ver.filter(Boolean);
+    if(plegado[modo]) ver=[];
     panel.classList.add("v41");
     panel.replaceChildren(nav,...ver);
-    if(!ver.length) panel.insertAdjacentHTML("beforeend",`<div class="vacio41">Nada por acá.</div>`);
+    if(!ver.length&&!plegado[modo]) panel.insertAdjacentHTML("beforeend",`<div class="vacio41">Nada por acá.</div>`);
     if(notas){ notas.querySelector(":scope > .panel-title").removeAttribute("onclick"); panel.prepend(notas); notas.id="notas41"; }   /* las críticas van siempre arriba */
   };
   /* los botones "Largo" y "Rápido" de la franja HOY abren esa lista acá */
-  setPanelMode=function(m){ if(m==="revision") sub[revTab]="hoy"; renderPanel(); document.getElementById("panel").scrollTop=0; };
+  setPanelMode=function(m){ if(m==="revision"){ sub[revTab]="hoy"; plegado[revTab]=false; } renderPanel(); document.getElementById("panel").scrollTop=0; };
   const t=renderTabla; renderTabla=function(){ const antes=ultimaTab; t.apply(this,arguments); if((activeTab==="RAPIDO"?"rapido":"largo")!==antes) renderPanel(); };
   renderPanel();
 })();
@@ -5386,5 +5387,9 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   renderPanel();
 })();
 </script>
+<style id="b445-pliega">
+#nav41 .sub41 button{min-height:42px}
+#nav41 .sub41 button i{font-style:normal;font-size:11px;line-height:1}
+</style>
 </body>
 </html>
