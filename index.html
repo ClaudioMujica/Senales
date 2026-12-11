@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.54</title>
+<title>Señales B4.55</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.54 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.55 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5592,6 +5592,52 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   }
   buscar();
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible") buscar(); });
+})();
+</script>
+<style id="b455-resguardo">
+/* 43 (B4.55) copia pendiente: punto, latido y aviso chico. Borrar este bloque y su script lo revierte. */
+body #header button[onclick="exportarDatos()"]{position:relative;overflow:visible !important;position:relative !important}
+body #header button[onclick="exportarDatos()"].pend55::before{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--oro,#d9b44a)}
+body #header button[onclick="exportarDatos()"].late55{border-color:var(--oro,#d9b44a) !important;background:rgba(217,180,74,.2) !important;color:var(--oro,#d9b44a) !important}
+body #header button[onclick="exportarDatos()"].late55::after{content:"";display:block;width:auto;height:auto;background:none;position:absolute;inset:0;border-radius:inherit;border:2px solid var(--oro,#d9b44a);box-shadow:inset 0 0 10px rgba(217,180,74,.9);pointer-events:none;animation:late55 1.5s ease-in-out infinite}
+@keyframes late55{0%,100%{opacity:.15}18%{opacity:1}32%{opacity:.35}46%{opacity:1}70%{opacity:.15}}
+@media (prefers-reduced-motion:reduce){body #header button[onclick="exportarDatos()"].late55::after{animation:none;opacity:.9}}
+#globo55{position:fixed;z-index:1100;white-space:nowrap;padding:7px 12px;border-radius:12px;background:#1c232c;border:1px solid var(--oro,#d9b44a);color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:none;transition:opacity .35s}
+</style>
+<script id="b455-js">
+(function(){
+  const K="senales_sin_copia", CADA=10;
+  const boton=()=>document.querySelector('button[onclick="exportarDatos()"]');
+  const n=()=>+localStorage.getItem(K)||0;
+  let toque=false, reloj=0;
+  function pintar(){
+    const b=boton(); if(!b) return;
+    b.classList.toggle("pend55",n()>0&&n()<CADA);
+    b.classList.toggle("late55",n()>=CADA);
+    b.setAttribute("aria-label",n()?`Guardar copia, ${n()} cambios sin copiar`:"Guardar copia");
+  }
+  function globo(){
+    const b=boton(); if(!b||!n()) return;
+    let g=document.getElementById("globo55");
+    if(!g){ g=document.createElement("div"); g.id="globo55"; document.body.appendChild(g); }
+    g.textContent=`${n()} ${n()===1?"cambio":"cambios"} sin copia`; g.style.opacity="1";
+    const r=b.getBoundingClientRect();
+    g.style.top=(r.bottom+8)+"px"; g.style.left=Math.max(8,Math.min(innerWidth-g.offsetWidth-8,r.left+r.width/2-g.offsetWidth/2))+"px";
+    clearTimeout(reloj); reloj=setTimeout(()=>{ g.style.opacity="0"; setTimeout(()=>{ if(g.style.opacity==="0") g.remove(); },400); },4000);
+  }
+  /* un movimiento = un toque tuyo que terminó cambiando datos (lo automático no cuenta) */
+  ["pointerup","change"].forEach(ev=>document.addEventListener(ev,()=>{ toque=true; },true));
+  const guardar=Storage.prototype.setItem;
+  Storage.prototype.setItem=function(k,v){
+    const cambia=this===localStorage&&/^senales_b41/.test(k)&&this.getItem(k)!==String(v);
+    guardar.apply(this,arguments);
+    if(cambia&&toque){ toque=false; guardar.call(this,K,n()+1); pintar(); if(n()%CADA===0) setTimeout(globo,0); }
+  };
+  const copiar=exportarDatos;
+  exportarDatos=function(){ copiar.apply(this,arguments); guardar.call(localStorage,K,0); toque=false; pintar(); document.getElementById("globo55")?.remove(); };
+  /* al volver a la app con cambios pendientes, lo recuerda una vez */
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&n()) setTimeout(globo,300); });
+  pintar(); if(n()) setTimeout(globo,600);
 })();
 </script>
 </body>
