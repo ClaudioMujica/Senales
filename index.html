@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.39</title>
+<title>Señales B4.40</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.39 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.40 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5205,6 +5205,32 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   }
   const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); acentos(); };
   renderPanel();
+})();
+</script>
+
+<style id="b440-compacto">
+/* 32 (B4.40) ENCABEZADO COMPACTO: acciones y deshacer suben a la fila del título; franjas más bajas. Borrar este bloque lo revierte. */
+#header{padding-top:4px !important;padding-bottom:4px !important}
+#header-top{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px !important;margin:0 !important;padding:0 !important}
+#header-top #title{font-size:18px !important}
+#header-top #search{flex:1 1 140px;min-width:120px;height:32px !important;margin:0 !important}
+#header-top #header-actions,#header-top #bottom-row{display:flex;flex-wrap:nowrap;gap:6px;margin:0 !important;padding:0 !important}
+#header-top #header-actions button{padding:0 10px !important;height:32px}
+#header-top #undo-btn,#header-top #reset-btn{height:32px !important;min-height:32px !important}
+#header-top #reset-btn{width:32px !important;min-width:32px !important}
+#tabs-row,#rap-row{margin-top:4px !important;margin-bottom:0 !important;padding:2px !important;min-height:0 !important}
+#tabs .tab-btn,#rap-tabs .tab-btn{height:30px !important;min-height:30px;padding-top:0 !important;padding-bottom:0 !important}
+#hoy-bar{flex-wrap:nowrap !important;align-items:center;padding-top:4px !important;padding-bottom:4px !important;min-height:0 !important}
+#hoy-bar button{flex:0 0 auto}
+#hoy-bar small{order:1 !important;flex:1 1 0 !important;width:auto !important;min-width:0;margin:0 !important;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#hoy-bar #fab35{order:2 !important;margin-left:auto !important}
+@media (max-width:900px){#header-top #search{flex-basis:100%;order:3}}
+</style>
+<script id="b440-js">
+(function(){
+  const top=document.getElementById("header-top");
+  ["header-actions","bottom-row"].forEach(id=>{ const e=document.getElementById(id); if(e) top.appendChild(e); });
+  window.dispatchEvent(new Event("resize"));
 })();
 </script>
 </body>
