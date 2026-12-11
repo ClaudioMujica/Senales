@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.49</title>
+<title>Señales B4.50</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.49 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.50 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5480,6 +5480,46 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   new MutationObserver(pintar).observe(main,{attributes:true,attributeFilter:["class"]});
   const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); pintar(); };
   pintar();
+})();
+</script>
+<style id="b450-salto">
+/* 39 (B4.50) atenuado sutil por clasificación y aviso de cambio de categoría. Borrar este bloque y su script lo revierte. */
+#tabla-wrap-outer tr.q50 > td:not(.td-rev):not(.td-accion){filter:brightness(.8) saturate(.85)}
+#tabla-wrap-outer tr.q50 > td.td-accion{filter:brightness(.92)}
+#tabla-wrap-outer tr.q50:active > td{filter:none}
+#tabla-wrap-outer tr.f50 > td.td-accion{box-shadow:inset 3px 0 0 var(--oro,#d9b44a)}
+#acc34 button.sig.salto{background:var(--oro,#d9b44a) !important;border-color:var(--oro,#d9b44a) !important;color:#0e1116 !important}
+#acc34 .lista50{position:absolute;right:12px;bottom:calc(100% + 6px);white-space:nowrap;font-size:11px;font-weight:800;color:var(--ok,#57b583);background:rgba(24,30,39,.97);border:1px solid rgba(87,181,131,.45);border-radius:12px;padding:3px 10px;pointer-events:none}
+</style>
+<script id="b450-js">
+(function(){
+  const NOM={Acciones:["Acciones","listas"],Crypto:["Cripto","lista"],Forex:["Forex","listo"],ETF:["ETF","listos"],"Índices":["Índices","listos"],"Materias Primas":["Materias primas","listas"]};
+  /* atenuado: solo la tabla de largo; nunca lo que está abierto, marcado o toca hoy */
+  function matizar(){
+    document.querySelectorAll('#tabla-wrap-outer tr[id^="r-"]').forEach(tr=>{
+      const r=_opRow(activeTab,+tr.id.slice(2)); if(!r) return;
+      const fuerte=r.os==="P1"||medalla(r)==="ORO";
+      const vivo=opActivo(r)||(habil34(activeTab)&&_tocaHoy(r))||tr.classList.contains("marca34");
+      tr.classList.toggle("f50",fuerte);
+      tr.classList.toggle("q50",!vivo&&!fuerte&&(!r.os||r.os==="LP"));
+    });
+  }
+  const t=renderTabla; renderTabla=function(){ t.apply(this,arguments); matizar(); };
+  /* SIGUIENTE avisa cuando salta de categoría */
+  const b=barra34; barra34=function(){
+    b.apply(this,arguments);
+    if(!marca34||!document.body.classList.contains("acc34")) return;
+    const k=marca34.k; if(k!=="largo"&&k!=="rap") return;
+    const r=_opRow(marca34.c,marca34.id), l=lista34(), pos=cola34.findIndex(i=>i.r===r);
+    const sig=cola34.slice(pos+1).find(i=>l.some(x=>x.r===i.r))||l.find(i=>i.r!==r);
+    if(!sig||sig.k!==k||sig.c===marca34.c) return;
+    const n=l.filter(i=>i.c===sig.c&&i.k===k).length, btn=bar34.querySelector("button.sig");
+    btn.classList.add("salto"); btn.textContent=`IR A ${NOM[sig.c][0].toUpperCase()} · ${n} ▸`;
+    if(hecha34()&&!l.some(i=>i.r!==r&&i.c===marca34.c&&i.k===k)){
+      const a=document.createElement("div"); a.className="lista50"; a.textContent=`${NOM[marca34.c].join(" ")} ✓`; bar34.appendChild(a);
+    }
+  };
+  renderTabla();
 })();
 </script>
 </body>
