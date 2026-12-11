@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.46</title>
+<title>Señales B4.47</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.46 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.47 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5392,40 +5392,61 @@ td.td-os{filter:saturate(.65) brightness(.95)}
 #nav41 .sub41 button i{font-style:normal;font-size:11px;line-height:1}
 </style>
 
-<style id="b446-suave">
-/* 37 (B4.46) movimiento suave al guardar/ver el panel y al plegar pestañas. Solo mueve y desvanece: no frena. Borrar este bloque lo revierte. */
-#asa41,#guarda44{transition:background-color .18s,transform .12s,opacity .18s}
-#asa41:active{background:var(--f2)} #guarda44:active{transform:scale(.97)}
+<style id="b447-cajon">
+/* 37 (B4.47) el panel se abre y cierra como un cajón y la tabla acompaña; las listas se pliegan y despliegan en cascada. Borrar este bloque lo revierte. */
+#asa41,#guarda44{transition:background-color .2s,transform .16s,opacity .2s}
+#asa41:active{background:var(--f2)} #guarda44:active{transform:scale(.96)}
 </style>
-<script id="b446-js">
+<script id="b447-js">
 (function(){
-  const asa=document.getElementById("asa41"), main=document.getElementById("main"), lado=document.getElementById("panel-outer"), panel=document.getElementById("panel");
+  const $=id=>document.getElementById(id);
+  const asa=$("asa41"), main=$("main"), lado=$("panel-outer"), panel=$("panel");
   const quieto=()=>window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mover=(el,cuadros,ms)=>{ if(el&&el.animate&&!quieto()) return el.animate(cuadros,{duration:ms,easing:"cubic-bezier(.22,.8,.24,1)"}); };
+  const SUAVE="cubic-bezier(.32,.72,0,1)";   /* arranca decidido y frena largo, como un cajón */
+  const mover=(el,cuadros,o)=>(el&&el.animate&&!quieto())?el.animate(cuadros,Object.assign({easing:SUAVE,fill:"backwards"},o)):null;
   const cambiar=asa.onclick; let ocupado=false;
   function etiqueta(){
     asa.querySelectorAll(".rot44").forEach(e=>e.remove());
     asa.insertAdjacentHTML("beforeend",`<span class="rot44">${main.classList.contains("sinpanel")?"VER PANEL":"GUARDAR"}</span>`);
   }
-  const fuera={transform:"translateX(36px)",opacity:0}, dentro={transform:"translateX(0)",opacity:1};
+  const ancho=w=>({width:w+"px",flexBasis:w+"px",minWidth:w+"px",maxWidth:w+"px"});
   asa.onclick=function(){
     if(ocupado) return;
-    if(main.classList.contains("sinpanel")){
-      cambiar(); etiqueta();
-      mover(lado,[fuera,dentro],240); mover(asa,[{opacity:.3},{opacity:1}],240);
-      return;
-    }
+    const abrir=main.classList.contains("sinpanel");
+    if(quieto()||!lado.animate){ cambiar(); etiqueta(); return; }
     ocupado=true;
-    const a=mover(lado,[dentro,fuera],150);
-    const fin=()=>{ cambiar(); etiqueta(); ocupado=false; mover(document.getElementById("tabla-wrap-outer"),[{opacity:.55},{opacity:1}],200); };
-    a?setTimeout(()=>{ fin(); },140):fin();
+    if(abrir){ cambiar(); etiqueta(); }
+    const w=lado.getBoundingClientRect().width;
+    panel.style.width=w+"px"; panel.style.right="auto";        /* el contenido no se aplasta mientras el cajón se mueve */
+    const de=abrir?0:w, a=abrir?w:0;
+    const an=mover(lado,[ancho(de),ancho(a)],{duration:380,fill:"forwards"});
+    mover(panel,[{opacity:abrir?0:1,transform:`translateX(${abrir?28:0}px)`},{opacity:abrir?1:0,transform:`translateX(${abrir?0:28}px)`}],{duration:abrir?380:260,fill:"forwards"});
+    let hecho=false;
+    const fin=()=>{ if(hecho) return; hecho=true;
+      if(!abrir){ cambiar(); etiqueta(); }
+      an.cancel(); panel.getAnimations().forEach(x=>x.cancel()); panel.style.width=""; panel.style.right="";
+      ocupado=false; window.dispatchEvent(new Event("resize")); };
+    an.onfinish=fin; setTimeout(fin,600);
   };
-  /* al abrir o cambiar de pestaña, el contenido entra deslizando */
+  /* listas: salen juntas al plegar, entran de a una al desplegar */
+  const despues=()=>{ const n=$("nav41"); const o=[]; for(let e=n&&n.nextElementSibling;e;e=e.nextElementSibling) o.push(e); return o; };
+  let saliendo=false;
+  panel.addEventListener("click",e=>{
+    const btn=e.target.closest("#nav41 [data-s]");
+    if(!btn||saliendo||!btn.classList.contains("on")||!despues().length||quieto()) return;
+    e.stopPropagation();
+    saliendo=true;
+    despues().forEach(x=>mover(x,[{opacity:1,transform:"translateY(0)"},{opacity:0,transform:"translateY(-14px)"}],{duration:170,fill:"forwards"}));
+    setTimeout(()=>{ saliendo=false; btn.onclick(); },170);
+  },true);
   panel.addEventListener("click",e=>{
     if(!e.target.closest("#nav41 button")) return;
-    const nav=document.getElementById("nav41"); if(!nav) return;
-    let n=nav.nextElementSibling;
-    while(n){ mover(n,[{opacity:0,transform:"translateY(-8px)"},{opacity:1,transform:"translateY(0)"}],200); n=n.nextElementSibling; }
+    let i=0;
+    despues().forEach(bloque=>{
+      mover(bloque,[{opacity:0},{opacity:1}],{duration:200});
+      const filas=bloque.querySelectorAll(".opc,.panel-item,.rr,.rev-section-item");
+      (filas.length?[...filas].slice(0,8):[bloque]).forEach(f=>mover(f,[{opacity:0,transform:"translateY(-10px) scale(.98)"},{opacity:1,transform:"translateY(0) scale(1)"}],{duration:320,delay:35*i++}));
+    });
   });
 })();
 </script>
