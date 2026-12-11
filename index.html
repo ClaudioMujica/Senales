@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.38</title>
+<title>Señales B4.39</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.38 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.39 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5135,6 +5135,76 @@ renderTabs(); renderTabla(); renderPanel();
   /* contadores de la franja HOY: saltan solo si el número cambió */
   const vistos={};
   new MutationObserver(()=>{ document.querySelectorAll("#hoy-bar button").forEach(b=>{ const k=b.textContent.replace(/\d+.*/,""); if(vistos[k]&&vistos[k]!==b.textContent) anim(b,"salta35"); vistos[k]=b.textContent; }); }).observe($("hoy-bar"),{childList:true});
+})();
+</script>
+
+<style id="b439-armonia">
+/* 31 (B4.39) SOLO APARIENCIA: un mismo lenguaje de botones, alturas, bordes y colores. Borrar este bloque lo revierte. */
+:root{--f0:#0e1116;--f1:#151a21;--f2:#1f2630;--ln:#29313c;--t1:#e6e9ee;--t2:#8b95a3;--oro:#d9b44a;--cel:#58cbdc;--ok:#57b583;--r:10px}
+body,#main,#tabla-wrap,#rap-wrap-outer,#header{background:var(--f0) !important}
+/* cabecera: botones iguales, solo contorno */
+#header-actions button{height:30px;padding:0 12px !important;background:transparent !important;border:1px solid var(--ln) !important;border-radius:var(--r) !important;color:var(--t2) !important;font-size:10px !important}
+#header-actions button.active{background:var(--f2) !important;color:var(--t1) !important;border-color:#46515f !important}
+#search{background:var(--f1) !important;border:1px solid var(--ln) !important;border-radius:var(--r) !important}
+/* pestañas: las dos filas con la misma medida */
+#tabs-row,#rap-row{background:var(--f1) !important;border:1px solid var(--ln);border-radius:14px;padding:3px}
+#tabs-row.viva{border-color:rgba(217,180,74,.35)} #rap-row.viva{border-color:rgba(88,203,220,.35)}
+#tabs .tab-btn,#rap-tabs .tab-btn{height:32px;border-radius:var(--r) !important;background:transparent !important;color:var(--t2) !important;box-shadow:none !important}
+#tabs .tab-btn.active{background:var(--f2) !important;color:var(--t1) !important;box-shadow:inset 0 -2px 0 var(--oro) !important}
+#rap-tabs .tab-btn.active{background:var(--f2) !important;color:var(--t1) !important;box-shadow:inset 0 -2px 0 var(--cel) !important}
+#largo-tab-btn,#rap-tab-btn{width:70px !important;height:28px;padding:0 !important;border-radius:14px !important;background:transparent !important;border:1px solid var(--ln) !important;box-shadow:none !important;font-size:10px !important}
+#largo-tab-btn{color:var(--oro) !important} #rap-tab-btn{color:var(--cel) !important}
+#largo-tab-btn.active{background:rgba(217,180,74,.16) !important;border-color:var(--oro) !important}
+#rap-tab-btn.active{background:rgba(88,203,220,.16) !important;border-color:var(--cel) !important}
+#reset-btn,#undo-btn{height:30px !important;min-height:30px !important;background:transparent !important;border:1px solid var(--ln) !important;border-radius:15px !important;color:var(--t2) !important;box-shadow:none !important}
+#reset-btn{width:30px !important;min-width:30px !important;padding:0 !important;color:#e07a7a !important}
+/* franja HOY: todas las pastillas iguales, el color solo en el borde y el texto */
+#hoy-bar{background:var(--f1) !important;border-top:1px solid var(--ln);border-bottom:1px solid var(--ln) !important}
+#hoy-bar button{height:28px;min-height:28px;padding:0 12px !important;border-radius:14px !important;background:transparent !important;border:1px solid var(--ln) !important;color:var(--t1) !important;font-size:11px !important;font-weight:700 !important}
+#hoy-bar #mh-btn{color:var(--oro) !important;border-color:rgba(217,180,74,.55) !important;background:rgba(217,180,74,.10) !important}
+#hoy-bar #fab35{height:28px;min-width:72px;padding:0 4px 0 12px !important;color:var(--t1) !important}
+#fab35 b{background:var(--f2);color:var(--oro);height:20px;line-height:20px;min-width:22px;border-radius:10px}
+#hoy-bar small{color:#6d7785}
+/* tabla: colores más calmos, misma información */
+thead th{background:var(--f1) !important;font-size:11px}
+td.td-rev[style*="rgb(27, 94, 32)"],td.td-rev[style*="#1B5E20"],td.td-rev[style*="#1f5c3c"],td.td-rev[style*="rgb(31, 92, 60)"]{background:#132a21 !important;color:#bfe3cf !important}
+td.td-os{filter:saturate(.65) brightness(.95)}
+.temp-cell2{border:1px solid var(--ln);border-radius:var(--r) !important;overflow:hidden}
+/* columna derecha */
+.panel-mode-bar,.rv-tabs{background:var(--f1);border:1px solid var(--ln);border-radius:12px;padding:3px;gap:3px !important}
+.panel-mode-btn,.rv-tabs button{height:34px;min-height:34px;border:none !important;border-radius:9px !important;background:transparent !important;color:var(--t2) !important;box-shadow:none !important;filter:none !important}
+.panel-mode-btn.active,.rv-tabs button.on{background:var(--f2) !important;color:var(--t1) !important;box-shadow:inset 0 -2px 0 var(--oro) !important}
+.panel-section{border:1px solid var(--ln);border-radius:12px !important;overflow:hidden;background:var(--f1)}
+#panel-outer .panel-title{background:var(--f1) !important;color:var(--t1) !important;border-radius:0 !important;box-shadow:inset 3px 0 0 var(--ac,#5b6675);font-size:11px !important;filter:none !important}
+.rev-btn{width:30px !important;height:30px !important;min-height:30px;border-radius:15px !important;background:transparent !important;border:1.5px solid var(--ac,#8b95a3) !important;color:var(--ac,#8b95a3) !important}
+.opc{background:var(--f2) !important;border:1px solid var(--ln);border-left:3px solid #8b74c9 !important}
+.opc-btn,.opc .opl button,.panel-tog,.panel-rev-btn{border-radius:14px !important;background:transparent !important;border:1px solid var(--ln) !important;color:var(--t1) !important;min-height:28px}
+.opc-btn.rev,.opc-btn.hoy,.panel-rev-btn,.rr button:last-of-type{color:var(--ok) !important;border-color:rgba(87,181,131,.5) !important;background:rgba(87,181,131,.10) !important}
+.panel-rev-badge,.opc-p,.med{filter:saturate(.7)}
+#panel-outer button[onclick*="balancearAhora"]{height:30px;border-radius:15px !important;background:transparent !important;border:1px solid rgba(88,203,220,.5) !important;color:var(--cel) !important}
+.rr{background:var(--f2) !important}
+.rr button{border-radius:13px !important;min-height:26px;background:transparent !important;border:1px solid var(--ln) !important}
+/* barra de abajo y panel de acción */
+#acc34{background:rgba(24,30,39,.97) !important;border-width:1px !important;border-radius:26px !important;padding:6px 8px 6px 16px !important}
+#acc34 button{min-height:40px !important;border-radius:20px !important;background:transparent !important;border:1px solid var(--ln) !important;color:var(--t1) !important}
+#acc34 button.rev,#acc34 button.ok{color:var(--ok) !important;border-color:rgba(87,181,131,.6) !important;background:rgba(87,181,131,.14) !important}
+#acc34 button.sig{color:#0e1116 !important;background:var(--t1) !important;border-color:var(--t1) !important}
+#mh{background:var(--f0) !important}
+#mh .it{background:var(--f1) !important;border-radius:14px}
+#mh button{border-radius:20px !important;background:transparent !important;border:1px solid var(--ln) !important}
+#mh button.ir{color:var(--t1) !important;background:var(--f2) !important;border-color:#46515f !important}
+#largo-tab-btn.active{color:var(--oro) !important} #rap-tab-btn.active{color:var(--cel) !important}
+.panel-mode-bar{height:auto !important;min-height:42px;align-items:stretch}
+.panel-mode-btn{height:auto !important;font-size:10px !important;line-height:1.15 !important;padding:2px !important;letter-spacing:0 !important}
+</style>
+<script id="b439-js">
+/* toma el color original de cada título y botón de revisión y lo usa solo como acento */
+(function(){
+  function acentos(){
+    document.querySelectorAll("#panel-outer .panel-title, #panel-outer .rev-btn").forEach(e=>{ const c=e.style.backgroundColor; if(c) e.style.setProperty("--ac",c); });
+  }
+  const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); acentos(); };
+  renderPanel();
 })();
 </script>
 </body>
