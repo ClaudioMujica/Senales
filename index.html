@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.55</title>
+<title>Señales B4.56</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.55 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.56 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5410,23 +5410,27 @@ td.td-os{filter:saturate(.65) brightness(.95)}
     asa.querySelectorAll(".rot44").forEach(e=>e.remove());
     asa.insertAdjacentHTML("beforeend",`<span class="rot44">${main.classList.contains("sinpanel")?"VER PANEL":"GUARDAR"}</span>`);
   }
-  const ancho=w=>({width:w+"px",flexBasis:w+"px",minWidth:w+"px",maxWidth:w+"px"});
+  /* B4.56: la tabla se acomoda una sola vez y el panel solo se desliza (transform), sin recalcular en cada cuadro */
   asa.onclick=function(){
     if(ocupado) return;
     const abrir=main.classList.contains("sinpanel");
     if(quieto()||!lado.animate){ cambiar(); etiqueta(); return; }
     ocupado=true;
-    if(abrir){ cambiar(); etiqueta(); }
-    const w=lado.getBoundingClientRect().width;
-    panel.style.width=w+"px"; panel.style.right="auto";        /* el contenido no se aplasta mientras el cajón se mueve */
-    const de=abrir?0:w, a=abrir?w:0;
-    const an=mover(lado,[ancho(de),ancho(a)],{duration:380,fill:"forwards"});
-    mover(panel,[{opacity:abrir?0:1,transform:`translateX(${abrir?28:0}px)`},{opacity:abrir?1:0,transform:`translateX(${abrir?0:28}px)`}],{duration:abrir?380:260,fill:"forwards"});
+    let an;
+    if(abrir){
+      cambiar(); etiqueta();
+      an=lado.animate([{transform:"translate3d(100%,0,0)"},{transform:"translate3d(0,0,0)"}],{duration:340,easing:SUAVE});
+    }else{
+      const r=lado.getBoundingClientRect(), d=getComputedStyle(lado).display;
+      lado.style.cssText+=`;position:fixed !important;top:${r.top}px;left:${r.left}px;width:${r.width}px;height:${r.height}px;z-index:600;margin:0`;
+      lado.style.setProperty("--d56",d); lado.classList.add("sale56");
+      cambiar(); etiqueta();
+      an=lado.animate([{transform:"translate3d(0,0,0)"},{transform:"translate3d(100%,0,0)"}],{duration:300,easing:SUAVE,fill:"forwards"});
+    }
     let hecho=false;
     const fin=()=>{ if(hecho) return; hecho=true;
-      if(!abrir){ cambiar(); etiqueta(); }
-      an.cancel(); panel.getAnimations().forEach(x=>x.cancel()); panel.style.width=""; panel.style.right="";
-      ocupado=false; window.dispatchEvent(new Event("resize")); };
+      if(!abrir){ lado.classList.remove("sale56"); ["position","top","left","width","height","z-index","margin","--d56"].forEach(p=>lado.style.removeProperty(p)); an.cancel(); }
+      ocupado=false; };
     an.onfinish=fin; setTimeout(fin,600);
   };
   /* listas: salen juntas al plegar, entran de a una al desplegar */
@@ -5595,14 +5599,14 @@ td.td-os{filter:saturate(.65) brightness(.95)}
 })();
 </script>
 <style id="b455-resguardo">
-/* 43 (B4.55) copia pendiente: punto, latido y aviso chico. Borrar este bloque y su script lo revierte. */
-body #header button[onclick="exportarDatos()"]{position:relative;overflow:visible !important;position:relative !important}
-body #header button[onclick="exportarDatos()"].pend55::before{content:"";position:absolute;top:-3px;right:-3px;width:9px;height:9px;border-radius:50%;background:var(--oro,#d9b44a)}
-body #header button[onclick="exportarDatos()"].late55{border-color:var(--oro,#d9b44a) !important;background:rgba(217,180,74,.2) !important;color:var(--oro,#d9b44a) !important}
-body #header button[onclick="exportarDatos()"].late55::after{content:"";display:block;width:auto;height:auto;background:none;position:absolute;inset:0;border-radius:inherit;border:2px solid var(--oro,#d9b44a);box-shadow:inset 0 0 10px rgba(217,180,74,.9);pointer-events:none;animation:late55 1.5s ease-in-out infinite}
-@keyframes late55{0%,100%{opacity:.15}18%{opacity:1}32%{opacity:.35}46%{opacity:1}70%{opacity:.15}}
-@media (prefers-reduced-motion:reduce){body #header button[onclick="exportarDatos()"].late55::after{animation:none;opacity:.9}}
-#globo55{position:fixed;z-index:1100;white-space:nowrap;padding:7px 12px;border-radius:12px;background:#1c232c;border:1px solid var(--oro,#d9b44a);color:#fff;font-size:11px;font-weight:800;box-shadow:0 4px 16px rgba(0,0,0,.45);pointer-events:none;transition:opacity .35s}
+/* 43 (B4.56) copia pendiente: respiración suave y cartel discreto. Borrar este bloque y su script lo revierte. */
+body #header button[onclick="exportarDatos()"]{position:relative !important}
+body #header button[onclick="exportarDatos()"].late55{border-color:rgba(217,180,74,.45) !important;color:#e8d08a !important}
+body #header button[onclick="exportarDatos()"].late55::after{content:"";display:block;width:auto;height:auto;position:absolute;inset:0;border-radius:inherit;pointer-events:none;border:1px solid rgba(217,180,74,.9);background:rgba(217,180,74,.10);box-shadow:inset 0 0 9px rgba(217,180,74,.55);opacity:0;animation:late55 2.8s ease-in-out infinite}
+@keyframes late55{0%,100%{opacity:0}50%{opacity:1}}
+@media (prefers-reduced-motion:reduce){body #header button[onclick="exportarDatos()"].late55::after{animation:none;opacity:.8}}
+#globo55{position:fixed;z-index:1100;white-space:nowrap;padding:6px 12px;border-radius:14px;background:rgba(28,35,44,.78);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border:1px solid rgba(217,180,74,.3);color:#d9d2bd;font-size:11px;font-weight:600;box-shadow:0 3px 12px rgba(0,0,0,.25);pointer-events:none;transition:opacity .6s,transform .6s}
+#panel-outer.sale56{display:var(--d56,block) !important}
 </style>
 <script id="b455-js">
 (function(){
@@ -5612,18 +5616,18 @@ body #header button[onclick="exportarDatos()"].late55::after{content:"";display:
   let toque=false, reloj=0;
   function pintar(){
     const b=boton(); if(!b) return;
-    b.classList.toggle("pend55",n()>0&&n()<CADA);
-    b.classList.toggle("late55",n()>=CADA);
+    b.classList.toggle("late55",n()>0);
     b.setAttribute("aria-label",n()?`Guardar copia, ${n()} cambios sin copiar`:"Guardar copia");
   }
   function globo(){
     const b=boton(); if(!b||!n()) return;
     let g=document.getElementById("globo55");
     if(!g){ g=document.createElement("div"); g.id="globo55"; document.body.appendChild(g); }
-    g.textContent=`${n()} ${n()===1?"cambio":"cambios"} sin copia`; g.style.opacity="1";
+    g.textContent=`${n()} ${n()===1?"cambio":"cambios"} sin copia`;
     const r=b.getBoundingClientRect();
+    g.style.opacity="0"; g.style.transform="translateY(-5px)"; g.getBoundingClientRect(); g.style.opacity="1"; g.style.transform="none";
     g.style.top=(r.bottom+8)+"px"; g.style.left=Math.max(8,Math.min(innerWidth-g.offsetWidth-8,r.left+r.width/2-g.offsetWidth/2))+"px";
-    clearTimeout(reloj); reloj=setTimeout(()=>{ g.style.opacity="0"; setTimeout(()=>{ if(g.style.opacity==="0") g.remove(); },400); },4000);
+    clearTimeout(reloj); reloj=setTimeout(()=>{ g.style.opacity="0"; setTimeout(()=>{ if(g.style.opacity==="0") g.remove(); },700); },3500);
   }
   /* un movimiento = un toque tuyo que terminó cambiando datos (lo automático no cuenta) */
   ["pointerup","change"].forEach(ev=>document.addEventListener(ev,()=>{ toque=true; },true));
