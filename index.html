@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.59</title>
+<title>Señales B4.60</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.59 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.60 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5699,6 +5699,44 @@ body #hoy-bar button strong{font-weight:800;margin-left:4px;color:#fff}
   });
   new MutationObserver(vestir).observe(bar,{childList:true,subtree:true,characterData:true});
   vestir();
+})();
+</script>
+<style id="b460-directo">
+/* 45 (B4.60) Rápido va primero y cada toque lleva a accionar. Borrar este bloque y su script lo revierte. */
+body #hoy-bar button.r60:not(#fab35):not(#mh-btn):not(#lado49):not(#x60){order:-1 !important;margin-left:14px !important;position:relative;overflow:visible}
+body #hoy-bar button.r60::before{content:"";position:absolute;left:-12px;top:5px;bottom:5px;width:1px;background:var(--ln)}
+body #hoy-bar #mh-btn + button::before{display:none}
+body #hoy-bar #mh-btn + button{margin-left:0 !important}
+body #hoy-bar #mh-btn + button.r60{margin-left:14px !important}
+body #hoy-bar #mh-btn + button.r60::before{display:block}
+#nav41 .sel41 [data-k="rapido"]{order:-1}
+#mh .it{cursor:pointer}
+</style>
+<script id="b460-js">
+(function(){
+  const bar=document.getElementById("hoy-bar"), main=document.getElementById("main"), mh=document.getElementById("mh");
+  const CAT={Acciones:"Acciones",Cripto:"Crypto",Forex:"Forex",ETF:"ETF","Índices":"Índices","Materias primas":"Materias Primas"};
+  function marcar(){ bar.querySelectorAll("button").forEach(b=>b.classList.toggle("r60",/^Rápido/.test(b.textContent))); }
+  new MutationObserver(marcar).observe(bar,{childList:true,subtree:true}); marcar();
+  /* abre la primera pendiente que cumpla, con el panel desplegado en su lista */
+  function ir(filtro){
+    const i=lista34().find(filtro); if(!i) return false;
+    irAccion(i.c,i.r.id,i.k);
+    if(main.classList.contains("sinpanel")) document.getElementById("asa41").click();
+    setTimeout(()=>{ revTab=(i.k==="rap"||i.k==="oro")?"rapido":"largo"; setPanelMode("revision"); },60);
+    return true;
+  }
+  bar.addEventListener("click",e=>{
+    const b=e.target.closest("button"); if(!b||b.id) return;
+    const t=b.textContent, cat=Object.keys(CAT).find(n=>t.startsWith(n+" "));
+    const filtro=/^Rápido/.test(t)?i=>i.k==="rap"||i.k==="oro":/^Largo/.test(t)?i=>i.k==="largo":cat?i=>i.k==="largo"&&i.c===CAT[cat]:null;
+    if(filtro&&ir(filtro)){ e.stopPropagation(); e.preventDefault(); }
+  },true);
+  /* en Pendientes, tocar la fila entera abre la señal */
+  mh.addEventListener("click",e=>{
+    if(e.target.closest("button")) return;
+    const f=e.target.closest(".it"), a=f&&f.querySelector("button.ir"); if(a) a.click();
+  });
 })();
 </script>
 </body>
