@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.36</title>
+<title>Señales B4.37</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.36 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.37 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5052,7 +5052,6 @@ renderTabs(); renderTabla(); renderPanel();
 #hoy-bar{padding-right:8px}
 #hoy-bar #fab35{order:1;margin-left:auto;display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px;padding:0 10px;border:none;border-radius:10px;background:#e6a23c;color:#111;font-size:13px;font-weight:800}
 #fab35 b{display:inline-block;min-width:28px;height:26px;line-height:26px;border-radius:13px;background:#111;color:#e6a23c;text-align:center;font-size:13px;padding:0 4px;box-sizing:border-box}
-#hoy-bar #mh-btn{display:none}
 #hoy-bar small{order:2}
 @media (prefers-reduced-motion:reduce){.onda35,.barr35{display:none}}
 </style>
@@ -5111,7 +5110,16 @@ renderTabs(); renderTabla(); renderPanel();
   const pm=setPanelMode; setPanelMode=function(m){ const c=m!==panelMode; pm.apply(this,arguments); if(c) panelCascada(); };
   const rt=setRevTab; setRevTab=function(t){ const c=t!==revTab; rt.apply(this,arguments); if(c) panelCascada(); };
   /* botón en la línea HOY, a la derecha: queda justo arriba de ACTUAL / REVISIÓN DEL DÍA */
-  const fab=document.createElement("button"); fab.id="fab35"; fab.type="button"; fab.onclick=()=>mhAbrir();
+  const fab=document.createElement("button"); fab.id="fab35"; fab.type="button"; fab.onclick=()=>abrirBarra();
+  /* abre la barra de abajo: en la que estabas si sigue pendiente, si no en la primera del panel */
+  let ultima=null;
+  const c35=cerrar34; cerrar34=function(){ if(marca34) ultima={c:marca34.c,id:marca34.id}; c35(); };
+  function abrirBarra(){
+    if(marca34){ irAccion(marca34.c,marca34.id,marca34.k); return; }
+    const l=lista34(), i=(ultima&&l.find(x=>x.c===ultima.c&&x.r.id===ultima.id))||l[0];
+    if(!i){ mhAbrir(); return; }
+    irAccion(i.c,i.r.id,i.k);
+  }
   const hb=$("hoy-bar");
   function ubicar(){ if(fab.parentNode!==hb) hb.appendChild(fab); const p=$("panel-outer"), w=p?p.offsetWidth-16:0; if(w>150) fab.style.width=w+"px"; }
   new MutationObserver(ubicar).observe(hb,{childList:true}); addEventListener("resize",ubicar); ubicar();
