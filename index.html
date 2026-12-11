@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.41</title>
+<title>Señales B4.42</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.41 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.42 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5235,60 +5235,100 @@ td.td-os{filter:saturate(.65) brightness(.95)}
 </script>
 
 <style id="b441-panel">
-/* 33 (B4.41) PANEL DERECHO ÚNICO: sin botones para cambiar de vista. Orden: Largo|Rápido, Operando, notas, revisión. Borrar este bloque lo revierte. */
+/* 33 (B4.42) PANEL DERECHO ÚNICO con subpestañas: cada cosa a un toque, sin bajar. Borrar este bloque lo revierte. */
 #panel .panel-mode-bar,#panel .rv-tabs{display:none !important}
-#panel{padding-top:6px}
-#hoy41 .cuerpo41{padding:6px}
-#hoy41 .sel41{display:flex;gap:3px;padding:3px}
-#hoy41 .sel41 button{flex:1;min-height:44px;border:none;border-radius:9px;background:transparent;color:var(--t2);font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
-#hoy41 .sel41 button b{font-size:14px;color:var(--t1)}
-#hoy41 .sel41 button i{display:none}
-#hoy41 .sel41 button.on{background:var(--f2)}
-#hoy41 .sel41 button.on[data-k="largo"]{color:var(--oro);box-shadow:inset 0 -2px 0 var(--oro)}
-#hoy41 .sel41 button.on[data-k="rapido"]{color:var(--cel);box-shadow:inset 0 -2px 0 var(--cel)}
+#nav41{position:sticky;top:0;z-index:6;background:var(--f0);padding:6px 4px 4px}
+#nav41 .sel41{display:flex;gap:3px;padding:3px;background:var(--f1);border:1px solid var(--ln);border-radius:12px}
+#nav41 .sel41 button{flex:1;min-height:40px;border:none;border-radius:9px;background:transparent;color:var(--t2);font-size:10px;font-weight:800;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+#nav41 .sel41 button b{font-size:14px;color:var(--t1)}
+#nav41 .sel41 button.on{background:var(--f2)}
+#nav41 .sel41 button.on[data-k="largo"]{color:var(--oro);box-shadow:inset 0 -2px 0 var(--oro)}
+#nav41 .sel41 button.on[data-k="rapido"]{color:var(--cel);box-shadow:inset 0 -2px 0 var(--cel)}
+#nav41 .sub41{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin-top:5px}
+#nav41 .sub41 button{grid-column:span 3}
+#nav41 .sub41 button:nth-child(-n+3){grid-column:span 4}
+#nav41 .sub41.r button{grid-column:span 6}
+#notas41{margin:6px 4px 0 !important}
+#notas41 .pnl-scroll-notas{max-height:84px !important;overflow-y:auto}
+#notas41 .ntri-item{padding:3px 8px !important;display:flex;align-items:baseline;gap:6px;white-space:nowrap;overflow:hidden}
+#notas41 .ntri-txt{overflow:hidden;text-overflow:ellipsis;min-width:0}
+#notas41 .ntri-cat{display:none}
+#nav41 .sub41 button{min-height:36px;padding:0 2px;border:1px solid var(--ln);border-radius:10px;background:transparent;color:var(--t2);font-size:9px;font-weight:800;line-height:1.2;display:flex;flex-direction:column;align-items:center;justify-content:center}
+#nav41 .sub41 button b{font-size:11px;color:var(--t1)}
+#nav41 .sub41 button.on{background:var(--t1);border-color:var(--t1);color:var(--f0)}
+#nav41 .sub41 button.on b{color:var(--f0)}
+#panel.v41 .pnl-scroll{max-height:none !important}
+#panel.v41 .panel-section{margin-top:4px}
+#panel .vacio41{color:var(--t2);font-size:11px;text-align:center;padding:16px 6px}
 </style>
 <script id="b441-js">
 (function(){
-  let abierto=false, ultimaTab=null;
-  collapsed.rev=true; collapsed.op=false;
+  const sub={largo:"op",rapido:"hoy"}; let ultimaTab=null;
   const prev=renderPanel;
-  const titulo=e=>{ const t=e.querySelector(":scope > .panel-title"); return t?t.textContent.toUpperCase():""; };
+  const P=["P1","P2","P3","LP"];
+  const titulo=e=>{ const t=e.querySelector(":scope > .panel-title"); return t?t.textContent.replace(/\s+/g," ").trim().toUpperCase():""; };
+  const cuenta=t=>{ const m=(t||"").match(/\((\d+)\)/); return m?m[1]:"0"; };
   renderPanel=function(){
     const tab=activeTab==="RAPIDO"?"rapido":"largo";
-    if(tab!==ultimaTab){ ultimaTab=tab; revTab=tab; }   /* sigue sola a la tabla: LARGO o RÁPIDO */
+    if(tab!==ultimaTab){ ultimaTab=tab; revTab=tab; }
     const panel=document.getElementById("panel");
-    let hoy=null;
-    if(abierto){
-      panelMode="revision"; prev.apply(this,arguments);
-      hoy=document.createElement("div"); hoy.className="cuerpo41";
-      [...panel.children].forEach(e=>{
-        if(e.matches(".panel-mode-bar,.rv-tabs")) return;
-        if(titulo(e).includes("OPERANDO")) return;     /* ya está arriba */
-        hoy.appendChild(e);
-      });
-    }
+    const modo=revTab, v=sub[modo];
+    const guardado={...collapsed};
+    Object.assign(collapsed,{rev:false,op:false}); [...P,"sc"].forEach(k=>collapsed[k]=k!==(v==="SC"?"sc":v));
+
+    /* contenido de "para hoy" (largo o rápido) */
+    panelMode="revision"; prev.apply(this,arguments);
+    const revision=[...panel.children].filter(e=>!e.matches(".panel-mode-bar,.rv-tabs")&&!titulo(e).startsWith("⚡ OPERANDO")&&!titulo(e).startsWith("OPERANDO"));
     panelMode="actual"; prev.apply(this,arguments);
+    Object.assign(collapsed,guardado);
+
     const secs=[...panel.querySelectorAll(":scope > .panel-section")];
-    const op=secs.find(e=>titulo(e).includes("OPERANDO"));
-    const notas=secs.find(e=>titulo(e).includes("NOTAS"));
-    const rev=secs.find(e=>/REVISIÓN\s*[▼▲]/.test(titulo(e)));
+    const busca=f=>secs.find(e=>f(titulo(e)));
+    const op=busca(t=>t.includes("OPERANDO")), notas=busca(t=>t.includes("NOTAS")), rev=busca(t=>/REVISIÓN\s*[▼▲]/.test(t));
+    const listas={}; P.forEach(k=>listas[k]=busca(t=>t.startsWith(k+" ("))); listas.SC=busca(t=>t.startsWith("S/C"));
+    const marcas=rev?[...rev.querySelectorAll(".rev-section-item")]:[];
+    const banner=[...panel.children].filter(e=>!e.matches(".panel-mode-bar,.panel-section"));
+
+    /* separa la lista rápida: lo de hoy / revisadas / otro día */
+    const hoyR=[], revisadas=[], otro=[]; let donde=hoyR;
+    revision.forEach(e=>{
+      if(e.matches(".rp-g")&&/REVISADAS/i.test(e.textContent)) donde=revisadas;
+      if(e.matches("details.otro34")){ e.open=true; otro.push(e); return; }
+      donde.push(e);
+    });
+
     const nL=(([...document.querySelectorAll("#hoy-bar button")].map(b=>b.textContent).find(t=>t.startsWith("Largo:"))||"").split(":")[1]||"0").trim();
     const nR=planRapido().hoy.length;
-    const caja=document.createElement("div"); caja.className="panel-section"; caja.id="hoy41";
-    caja.innerHTML=`<div class="sel41">`+[["largo","LARGO PLAZO",nL],["rapido","RÁPIDO",nR]].map(([k,t,n])=>`<button data-k="${k}" class="${revTab===k?"on":""}">${t}<b>${n}</b><i>${abierto&&revTab===k?"▲":"▼"}</i></button>`).join("")+`</div>`;
-    caja.querySelectorAll("button").forEach(x=>x.onclick=()=>{ const k=x.dataset.k; abierto=!(abierto&&revTab===k); revTab=k; renderPanel(); });
-    if(hoy) caja.appendChild(hoy);
-    const ancla=op||notas||rev||secs[0];
-    if(!ancla) return;
-    const marca=document.createComment("41"); panel.insertBefore(marca,secs[0]);
-    [caja,op,notas,rev].forEach(e=>{ if(e) panel.insertBefore(e,marca); });
-    marca.remove();
+    const nOp=cuenta(op&&titulo(op));
+    const chips= modo==="largo"
+      ? [["hoy","PARA HOY",nL],["op","OPERANDO",nOp],["SC","SIN CLASIF.",cuenta(listas.SC&&titulo(listas.SC))],...P.map(k=>[k,k,cuenta(listas[k]&&titulo(listas[k]))])]
+      : [["hoy","PARA HOY",nR],["rev","REVISADAS",cuenta((revisadas[0]||{}).textContent)],["otro","OTRO DÍA",cuenta(otro[0]&&otro[0].querySelector("summary").textContent)],["op","OPERANDO",nOp]];
+
+    const nav=document.createElement("div"); nav.id="nav41";
+    nav.innerHTML=`<div class="sel41">`+[["largo","LARGO PLAZO",nL],["rapido","RÁPIDO",nR]].map(([k,t,n])=>`<button data-k="${k}" class="${modo===k?"on":""}">${t}<b>${n}</b></button>`).join("")+`</div><div class="sub41${modo==="rapido"?" r":""}">`+chips.map(([k,t,n])=>`<button data-s="${k}" class="${v===k?"on":""}">${t}<b>${n}</b></button>`).join("")+`</div>`;
+    nav.querySelectorAll("[data-k]").forEach(x=>x.onclick=()=>{ revTab=x.dataset.k; renderPanel(); panel.scrollTop=0; });
+    nav.querySelectorAll("[data-s]").forEach(x=>x.onclick=()=>{ sub[revTab]=x.dataset.s; renderPanel(); panel.scrollTop=0; });
+
+    let ver=[];
+    if(v==="hoy") ver= modo==="largo"?revision:hoyR;
+    else if(v==="rev") ver=revisadas;
+    else if(v==="otro") ver=otro;
+    else if(v==="op") ver=[...banner,op];
+    
+    else {
+      const l=listas[v], m=marcas[P.indexOf(v)];
+      if(m&&l){ m.style.borderBottom="none"; l.insertBefore(m,l.children[1]||null); }
+      if(l){ const t=l.querySelector(":scope > .panel-title"); t.removeAttribute("onclick"); }
+      ver=[l];
+    }
+    ver=ver.filter(Boolean);
+    panel.classList.add("v41");
+    panel.replaceChildren(nav,...ver);
+    if(!ver.length) panel.insertAdjacentHTML("beforeend",`<div class="vacio41">Nada por acá.</div>`);
+    if(notas){ notas.querySelector(":scope > .panel-title").removeAttribute("onclick"); panel.prepend(notas); notas.id="notas41"; }   /* las críticas van siempre arriba */
   };
   /* los botones "Largo" y "Rápido" de la franja HOY abren esa lista acá */
-  setPanelMode=function(m){
-    abierto=m==="revision"; renderPanel();
-    if(abierto){ const c=document.getElementById("hoy41"); if(c) c.scrollIntoView({block:"start",behavior:"smooth"}); }
-  };
+  setPanelMode=function(m){ if(m==="revision") sub[revTab]="hoy"; renderPanel(); document.getElementById("panel").scrollTop=0; };
   const t=renderTabla; renderTabla=function(){ const antes=ultimaTab; t.apply(this,arguments); if((activeTab==="RAPIDO"?"rapido":"largo")!==antes) renderPanel(); };
   renderPanel();
 })();
