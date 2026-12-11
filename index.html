@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.43</title>
+<title>Señales B4.44</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.43 · 10/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.44 · 10/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5360,6 +5360,30 @@ td.td-os{filter:saturate(.65) brightness(.95)}
   const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); pintar(); };
   const m=setPanelMode; setPanelMode=function(x){ if(x==="revision"&&oculto) poner(false); m.apply(this,arguments); };
   renderPanel(); window.dispatchEvent(new Event("resize"));
+})();
+</script>
+
+<style id="b444-asa">
+/* 35 (B4.44) la flechita se ve: botón con nombre arriba del panel y borde más ancho. Borrar este bloque lo revierte. */
+#asa41{flex:0 0 28px !important;font-size:18px !important;color:var(--oro) !important}
+#asa41 .rot44{font-size:10px;font-weight:800;writing-mode:vertical-rl;letter-spacing:1px;color:var(--oro)}
+#guarda44{display:block;width:calc(100% - 8px);margin:6px 4px 0;min-height:38px;border:1.5px solid var(--oro);border-radius:19px;background:rgba(217,180,74,.12);color:var(--oro);font-size:12px;font-weight:800;letter-spacing:.3px}
+</style>
+<script id="b444-js">
+(function(){
+  const asa=document.getElementById("asa41");
+  function pintar(){
+    const panel=document.getElementById("panel");
+    if(!document.getElementById("guarda44")){
+      const b=document.createElement("button"); b.id="guarda44"; b.textContent="GUARDAR PANEL  ▸";
+      b.onclick=()=>asa.click(); panel.prepend(b);
+    }
+    const oculto=document.getElementById("main").classList.contains("sinpanel");
+    if(!asa.querySelector(".rot44")) asa.insertAdjacentHTML("beforeend",`<span class="rot44">${oculto?"VER PANEL":"GUARDAR"}</span>`);
+  }
+  const p=renderPanel; renderPanel=function(){ p.apply(this,arguments); pintar(); };
+  asa.addEventListener("click",pintar);
+  renderPanel();
 })();
 </script>
 </body>
