@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
-<title>Señales B4.58</title>
+<title>Señales B4.59</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -525,7 +525,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.58 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.59 · 11/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5646,6 +5646,59 @@ body #header button[onclick="exportarDatos()"].late55::after{content:"";display:
   /* al volver a la app con cambios pendientes, lo recuerda una vez */
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"&&n()) setTimeout(globo,300); });
   pintar(); if(n()) setTimeout(globo,600);
+})();
+</script>
+<style id="b459-accion">
+/* 44 (B4.59) línea de acción: un solo botón principal, la lista al lado y los datos de hoy en voz baja. Borrar este bloque y su script lo revierte. */
+body #hoy-bar{align-items:center !important;gap:8px !important;padding-top:6px !important;padding-bottom:6px !important}
+body #hoy-bar button:not(#lado49){height:32px !important;min-height:32px !important;border-radius:10px !important;font-size:11px !important;margin:0 !important;flex:0 0 auto !important}
+body #hoy-bar #fab35{order:-3 !important;min-width:168px;padding:0 6px 0 16px !important;justify-content:space-between;gap:12px;border:0 !important;background:linear-gradient(180deg,#e6c15a,#cfa63a) !important;color:#14110a !important;font-size:12px !important;font-weight:800;letter-spacing:.9px;box-shadow:0 2px 10px rgba(217,180,74,.22);transition:transform .16s,filter .2s}
+body #hoy-bar #fab35:active{transform:scale(.96);filter:brightness(1.08)}
+body #hoy-bar #fab35 b{background:rgba(20,17,10,.84) !important;color:#f0d585 !important;height:22px !important;line-height:22px !important;min-width:30px;border-radius:7px;font-size:11px}
+body #hoy-bar #mh-btn{order:-2 !important;padding:0 12px !important;background:transparent !important;border:1px solid rgba(217,180,74,.4) !important;color:#e3cb85 !important;font-weight:700}
+body #hoy-bar button:not(#fab35):not(#mh-btn):not(#lado49){order:0 !important;background:rgba(255,255,255,.035) !important;font-weight:600;color:var(--t1) !important}
+body #hoy-bar #mh-btn + button{margin-left:14px !important;position:relative;overflow:visible}
+body #hoy-bar #mh-btn + button::before{content:"";position:absolute;left:-12px;top:5px;bottom:5px;width:1px;background:var(--ln)}
+body #hoy-bar small{order:1 !important;margin-left:auto !important;flex:0 1 auto;min-width:0}
+body #hoy-bar #lado49{height:32px;min-height:32px !important}
+body #hoy-bar .dp59{display:none}
+body #hoy-bar button strong{font-weight:800;margin-left:4px;color:#fff}
+</style>
+<script id="b459-js">
+(function(){
+  const bar=document.getElementById("hoy-bar");
+  const nodo=(el,txt)=>{ const t=[...el.childNodes].find(n=>n.nodeType===3); if(t&&t.nodeValue!==txt) t.nodeValue=txt; };
+  function vestir(){
+    const f=document.getElementById("fab35"), l=document.getElementById("mh-btn"), s=bar.querySelector("small");
+    if(f){ nodo(f,"ACCIONAR"); f.setAttribute("aria-label","Accionar: ir a la próxima señal pendiente"); }
+    if(l&&l.textContent!=="Pendientes") l.textContent="Pendientes";
+    bar.querySelectorAll("button:not(#fab35):not(#mh-btn):not(#lado49)").forEach(b=>{
+      const t=b.textContent;
+      if(/^Largo: |^Rápido: /.test(t)&&!b.querySelector(".dp59")){ const i=t.indexOf(":"); b.innerHTML=`${t.slice(0,i)}<span class="dp59">:</span> <strong>${t.slice(i+2)}</strong>`; }
+      const c=t.match(/^(ACC|CRY|FX|ETF|IDX|MP) (\d+)$/);
+      if(c) b.innerHTML=`${{ACC:"Acciones",CRY:"Cripto",FX:"Forex",ETF:"ETF",IDX:"Índices",MP:"Materias primas"}[c[1]]} <strong>${c[2]}</strong>`;
+    });
+    const m=s&&s.textContent.match(/hay (\d+) atrasadas/);
+    if(m){ s.title=s.textContent; s.textContent=`+${m[1]} reprogramadas`; }
+  }
+  /* barra de abajo: mismos nombres, misma forma de escribir */
+  const b=barra34; barra34=function(){
+    b.apply(this,arguments);
+    bar34.querySelectorAll("button").forEach(x=>{
+      const t=x.textContent.trim();
+      const n={"✓ REV":"✓ Revisar","✔ LISTA":"✓ Hecha","INFO":"Detalle","SIGUIENTE ▸":"Siguiente ▸","PANEL":"Pendientes"}[t];
+      if(n) x.textContent=n;
+      else if(t.startsWith("IR A ")) x.textContent="Ir a "+t.slice(5,6)+t.slice(6).toLowerCase();
+    });
+  };
+  /* encabezado: sin abreviaturas */
+  [["importarDatos",/REST\b/,"RESTAURAR"],["RECORDATORIOS",/REC\b/,"AVISOS"]].forEach(([k,de,a])=>{
+    document.querySelectorAll(`#header button[onclick*="${k}"]`).forEach(x=>{
+      const w=document.createTreeWalker(x,NodeFilter.SHOW_TEXT); let n; while((n=w.nextNode())) n.nodeValue=n.nodeValue.replace(de,a);
+    });
+  });
+  new MutationObserver(vestir).observe(bar,{childList:true,subtree:true,characterData:true});
+  vestir();
 })();
 </script>
 </body>
