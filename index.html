@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.66 · 12/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.67 · 12/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5867,6 +5867,39 @@ document.getElementById("acc34").addEventListener("click",e=>{
   };
   /* tocar "Hecha" avanza; la pausa evita saltar por un doble toque al revisar */
   bar34.addEventListener("click",e=>{ if(e.target.closest("button.ok")&&Date.now()-desde>800) sig34(); });
+})();
+</script>
+<script id="b467-js">
+/* 50 (B4.67) los 78 pares de Forex de IQ Option: agrega los que falten y manda todos a rápido. Se hace una sola vez (marca fx78 en las filas). */
+(function(){
+  const PARES="AUD/CAD AUD/CHF AUD/DKK AUD/JPY AUD/NZD AUD/PLN AUD/SGD AUD/USD CAD/CHF CAD/JPY CHF/HUF CHF/JPY CHF/NOK CHF/PLN CHF/SGD EUR/AUD EUR/CAD EUR/CHF EUR/CZK EUR/DKK EUR/GBP EUR/HKD EUR/HUF EUR/ILS EUR/JPY EUR/MXN EUR/NOK EUR/NZD EUR/PLN EUR/SEK EUR/SGD EUR/USD EUR/ZAR GBP/AUD GBP/CAD GBP/CHF GBP/DKK GBP/HKD GBP/JPY GBP/MXN GBP/NOK GBP/NZD GBP/PLN GBP/SEK GBP/SGD GBP/USD GBP/ZAR MXN/JPY NOK/JPY NOK/SEK NZD/CAD NZD/CHF NZD/JPY NZD/USD SGD/JPY USD/BRL USD/CAD USD/CHF USD/CLP USD/CNH USD/COP USD/CZK USD/DKK USD/HKD USD/HUF USD/ILS USD/INR USD/JPY USD/KRW USD/MXN USD/PHP USD/PLN USD/SEK USD/SGD USD/THB USD/TWD USD/ZAR ZAR/JPY".split(" ");
+  const limpio=t=>String(t||"").toUpperCase().replace(/[^A-Z]/g,"");
+  function sumar(){
+    const filas=data.Forex||[];
+    if(filas.some(r=>r.fx78)||!filas.some(r=>r.accion||r.nIQ)) return;
+    try{ localStorage.setItem("senales_antes_fx78",JSON.stringify(data)); }catch(e){}
+    const libre=r=>!(r.accion||r.nIQ||r.nTV||r.nBN||r.angulo1A||r.angulo3M||r.angulo1M||r.angulo1S||opActivo(r));
+    const libres=filas.filter(libre), nuevos=[];
+    let id=Math.max(0,...filas.map(r=>r.id));
+    PARES.forEach(par=>{
+      let r=filas.find(x=>limpio(x.accion)===limpio(par)||limpio(x.nIQ)===limpio(par));
+      if(!r){
+        r=libres.shift();
+        if(!r){ r={id:++id,rev:filas.length+1,accion:"",s1A:"",s3M:"",s1M:"",s1S:"",angulo1A:null,angulo3M:null,angulo1M:null,angulo1S:null,
+          posicion1A:"",posicion3M:"",posicion1M:"",posicion1S:"",os:"",cp:"",fechaRev:"",operando:false,operandoCP:false,operandoBN:false,revMarcado:false,ultimaRevision:"",precios:[],nIQ:"",nTV:"",nBN:""}; filas.push(r); }
+        r.accion=par; nuevos.push(par);
+      }
+      if(!r.rapido){ r.rapido=true; rapDatos(r); }
+      r.fx78=1;
+    });
+    const otros=filas.filter(r=>r.accion&&!r.fx78).map(r=>r.accion);
+    saveData();
+    setTimeout(()=>{ renderTabs(); renderTabla(); renderPanel();
+      alert("FOREX: los 78 pares ya están en rápido.\n\nNuevos en largo ("+nuevos.length+"): "+(nuevos.join(", ")||"ninguno")+
+        (otros.length?"\n\nFilas de Forex que no están en la captura ("+otros.length+"): "+otros.join(", "):"")); },300);
+  }
+  const t=renderTabla; renderTabla=function(){ sumar(); t.apply(this,arguments); };
+  renderTabla();
 })();
 </script>
 </body>
