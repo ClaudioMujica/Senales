@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.65 · 11/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.66 · 12/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5816,6 +5816,58 @@ document.getElementById("acc34").addEventListener("click",e=>{
   if(!e.target.closest(".t")||!marca34) return;
   irAccion(marca34.c,marca34.id,marca34.k);
 });
+</script>
+<style id="b466-sigue">
+/* 49 (B4.66) al revisar se ve que quedó hecha y el botón siguiente muestra cuál viene. Borrar este bloque y su script lo revierte. */
+#acc34 .t{min-width:0;flex:0 1 auto}
+#acc34 button{flex:0 0 auto}
+#acc34 button.sig66{display:flex !important;flex-direction:column;align-items:flex-start;justify-content:center;gap:1px;min-width:150px;max-width:250px;min-height:48px !important;padding:4px 18px !important;line-height:1.15;text-align:left;transition:min-width .25s ease,background-color .2s}
+#acc34 button.sig66 small{font-size:9px;font-weight:800;letter-spacing:.8px;text-transform:uppercase;opacity:.65}
+#acc34 button.sig66 span{font-size:13px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#acc34 button.sig:not(.lista66):not(.salto){background:transparent !important;border-color:#56616f !important;color:var(--t1,#e6e9ee) !important}
+#acc34 button.sig.lista66{min-width:200px;background:var(--t1,#e6e9ee) !important;border-color:var(--t1,#e6e9ee) !important;color:#0e1116 !important}
+#acc34 button.sig.salto.lista66{background:var(--oro,#d9b44a) !important;border-color:var(--oro,#d9b44a) !important}
+#acc34.hecha66{border-color:var(--ok,#57b583) !important}
+#acc34 button.ok{background:#2f8f5b !important;border-color:#2f8f5b !important;color:#fff !important}
+#acc34.recien66 button.ok{animation:sello66 .4s cubic-bezier(.2,1.6,.4,1)}
+#acc34.recien66 button.sig{animation:invita66 .7s ease-in-out .35s 2}
+@keyframes sello66{from{transform:scale(.7)}to{transform:scale(1)}}
+@keyframes invita66{0%,100%{transform:translateX(0)}50%{transform:translateX(5px)}}
+@media (max-width:760px){#acc34{flex-wrap:wrap;justify-content:center;border-radius:22px !important;width:max-content}#acc34 .t{flex:1 1 100%}}
+@media (prefers-reduced-motion:reduce){#acc34 *{animation:none !important;transition:none !important}}
+</style>
+<script id="b466-js">
+(function(){
+  let clave="", estaba=false, desde=0, reloj=0;
+  const b=barra34;
+  barra34=function(){
+    b.apply(this,arguments);
+    if(!marca34||!document.body.classList.contains("acc34")) return;
+    const r=_opRow(marca34.c,marca34.id); if(!r) return;
+    const k=marca34.c+"|"+marca34.id+"|"+marca34.k, ok=hecha34();
+    if(k===clave&&ok&&!estaba){
+      desde=Date.now(); bar34.classList.add("recien66");
+      clearTimeout(reloj); reloj=setTimeout(()=>bar34.classList.remove("recien66"),1900);
+    }
+    if(k!==clave) bar34.classList.remove("recien66");
+    clave=k; estaba=ok;
+    bar34.classList.toggle("hecha66",ok);
+    const btn=bar34.querySelector("button.sig"); if(!btn) return;
+    /* la misma cuenta que usa sig34, así el nombre que se ve es el que se abre */
+    const l=lista34(), pos=cola34.findIndex(i=>i.r===r);
+    const sig=cola34.slice(pos+1).find(i=>l.some(x=>x.r===i.r))||l.find(i=>i.r!==r);
+    let arriba="No queda otra", nombre="Ver pendientes";
+    if(sig){
+      nombre=sig.r.accion||sig.r.nIQ||sig.r.nBN;
+      arriba=sig.c!==marca34.c?"Pasás a "+(sig.c==="Crypto"?"Cripto":sig.c):"Sigue";
+    }
+    btn.classList.add("sig66"); btn.classList.toggle("lista66",ok);
+    btn.innerHTML="<small></small><span></span>";
+    btn.firstChild.textContent=arriba; btn.lastChild.textContent=nombre+" ▸";
+  };
+  /* tocar "Hecha" avanza; la pausa evita saltar por un doble toque al revisar */
+  bar34.addEventListener("click",e=>{ if(e.target.closest("button.ok")&&Date.now()-desde>800) sig34(); });
+})();
 </script>
 </body>
 </html>
