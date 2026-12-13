@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.68</title>
+<title>Señales B4.69</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.68 · 12/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.69 · 12/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -1714,17 +1714,19 @@ function balancear(auto){
     if(!(r.accion||r.nBN||r.nIQ)) return;
     if(r.os==="P1") return;
     if(r.os==="P2")nP2++; else if(r.os==="P3")nP3++; else if(r.os==="LP")nLP++; else nSC++;
-    let due=hoy;
+    let due=hoy, orig=0;
     if(r.ultimaRevision){
       due=inicioDia(new Date(new Date(r.ultimaRevision).getTime()+umbralDe(r)*86400000));
-      if(due<hoy) due=hoy;
+      orig=due.getTime(); if(due<hoy) due=hoy;
     }
-    lista.push({r,cat,due,rk:({P2:0,P3:1,LP:2})[r.os]!==undefined?({P2:0,P3:1,LP:2})[r.os]:3});
+    lista.push({r,cat,due,orig,rk:({P2:0,P3:1,LP:2})[r.os]!==undefined?({P2:0,P3:1,LP:2})[r.os]:3});
   }));
   const steady=(nP2/7+nP3/15+nLP/30+nSC/DIAS_SC)*7/5;
   const C40=window.cupo40?window.cupo40():null;
   const T=C40?C40.futuro:Math.max(20,Math.ceil(steady*1.1));
-  lista.sort((a,b)=>(a.due-b.due)||(a.rk-b.rk));
+  // B4.69: hasta 3 sin clasificar vencidas por día pasan antes que las LP, para que no queden siempre al final
+  lista.filter(i=>i.rk===3&&i.orig<hoy.getTime()).sort((a,b)=>a.orig-b.orig).slice(0,3).forEach(i=>i.rk=1.5);
+  lista.sort((a,b)=>(a.due-b.due)||(a.rk-b.rk)||(a.orig-b.orig));
   const cnt={}; let movidas=0, cambios=0, ultimo=hoy;
   const key=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
   lista.forEach(it=>{
@@ -5682,7 +5684,7 @@ body #hoy-bar button strong{font-weight:800;margin-left:4px;color:#fff}
       if(c) b.innerHTML=`${{ACC:"Acciones",CRY:"Cripto",FX:"Forex",ETF:"ETF",IDX:"Índices",MP:"Materias primas"}[c[1]]} <strong>${c[2]}</strong>`;
     });
     const m=s&&s.textContent.match(/hay (\d+) atrasadas/);
-    if(m){ s.title=s.textContent; s.textContent=`+${m[1]} reprogramadas`; }
+    if(m){ s.title=s.textContent; s.textContent=`Atrasadas en espera: ${m[1]}`; }
   }
   /* barra de abajo: mismos nombres, misma forma de escribir */
   const b=barra34; barra34=function(){
