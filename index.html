@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.67</title>
+<title>Señales B4.68</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.67 · 12/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.68 · 12/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -1722,7 +1722,8 @@ function balancear(auto){
     lista.push({r,cat,due,rk:({P2:0,P3:1,LP:2})[r.os]!==undefined?({P2:0,P3:1,LP:2})[r.os]:3});
   }));
   const steady=(nP2/7+nP3/15+nLP/30+nSC/DIAS_SC)*7/5;
-  const T=Math.max(20,Math.ceil(steady*1.1));
+  const C40=window.cupo40?window.cupo40():null;
+  const T=C40?C40.futuro:Math.max(20,Math.ceil(steady*1.1));
   lista.sort((a,b)=>(a.due-b.due)||(a.rk-b.rk));
   const cnt={}; let movidas=0, cambios=0, ultimo=hoy;
   const key=d=>d.getFullYear()+"-"+d.getMonth()+"-"+d.getDate();
@@ -1731,7 +1732,7 @@ function balancear(auto){
     for(let g=0;g<800;g++){
       const wd=d.getDay();
       const okDia = (wd>=1&&wd<=5) || (wd===6&&it.cat==="Crypto");
-      if(okDia && (cnt[key(d)]||0)<T) break;
+      if(okDia && (cnt[key(d)]||0)<(C40&&key(d)===key(hoy)?C40.hoy:T)) break;
       d=new Date(d.getFullYear(),d.getMonth(),d.getDate()+1);
     }
     cnt[key(d)]=(cnt[key(d)]||0)+1;
@@ -5901,6 +5902,24 @@ document.getElementById("acc34").addEventListener("click",e=>{
   const t=renderTabla; renderTabla=function(){ sumar(); t.apply(this,arguments); };
   renderTabla();
 })();
+</script>
+<script id="b468-js">
+/* 51 (B4.68) cupo único de 40 por día: el largo recibe lo que dejan libre las rápidas y los P1. Borrar este bloque lo revierte. */
+window.cupo40=function(){
+  const TOPE=40, hoy=new Date().toDateString();
+  const esDeHoy=f=>!!f&&new Date(f).toDateString()===hoy;
+  const p=planRapido();
+  const rapHoy=p.hoy.length+p.todas.filter(i=>i.hecha).length;
+  const rapNormal=Math.min(20,Math.ceil(p.todas.reduce((a,i)=>a+1/i.n.cada,0)*7/5));
+  let p1=0,hechas=0,p1Normal=0;
+  CATS.forEach(c=>(data[c]||[]).forEach(r=>{
+    if(!(r.accion||r.nBN||r.nIQ)) return;
+    if(r.os==="P1"){ p1Normal++; if(esDeHoy(r.ultimaRevision)||venceHoy(r)) p1++; }
+    else if(esDeHoy(r.ultimaRevision)) hechas++;
+  }));
+  return {hoy:Math.max(0,TOPE-rapHoy-p1-hechas), futuro:Math.max(10,TOPE-rapNormal-p1Normal)};
+};
+try{ balancear(true); saveData(); renderTabla(); renderPanel(); }catch(e){ console.error(e); }
 </script>
 </body>
 </html>
