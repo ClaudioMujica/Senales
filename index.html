@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.69</title>
+<title>Señales B4.70</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.69 · 12/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.70 · 15/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5902,6 +5902,33 @@ document.getElementById("acc34").addEventListener("click",e=>{
         (otros.length?"\n\nFilas de Forex que no están en la captura ("+otros.length+"): "+otros.join(", "):"")); },300);
   }
   const t=renderTabla; renderTabla=function(){ sumar(); t.apply(this,arguments); };
+  renderTabla();
+})();
+</script>
+<script id="b470-js">
+/* 52 (B4.70) todos los Índices y Materias Primas pasan a rápido, una sola vez (marca idxmp en las filas). Los que ya estaban en rápido no se tocan y nadie sale de largo. Borrar este bloque lo revierte. */
+(function(){
+  const CAT2=["Índices","Materias Primas"];
+  function pasar(){
+    const ya=CAT2.every(c=>(data[c]||[]).some(r=>r.idxmp)||!(data[c]||[]).some(r=>r.accion||r.nIQ));
+    const hay=CAT2.some(c=>(data[c]||[]).some(r=>r.accion||r.nIQ));
+    if(ya||!hay) return;
+    try{ localStorage.setItem("senales_antes_idxmp",JSON.stringify(data)); }catch(e){}
+    const cuenta={};
+    CAT2.forEach(c=>{
+      let nuevos=0,antes=0;
+      (data[c]||[]).forEach(r=>{
+        if(!(r.accion||r.nIQ)) return;
+        if(r.rapido) antes++; else { r.rapido=true; rapDatos(r); nuevos++; }
+        r.idxmp=1;
+      });
+      cuenta[c]=[nuevos,antes];
+    });
+    saveData();
+    setTimeout(()=>{ renderTabs(); renderTabla(); renderPanel();
+      alert("ÍNDICES Y MATERIAS PRIMAS en rápido.\n\nÍndices: "+cuenta["Índices"][0]+" nuevos en rápido ("+cuenta["Índices"][1]+" ya estaban).\nMaterias primas: "+cuenta["Materias Primas"][0]+" nuevas en rápido ("+cuenta["Materias Primas"][1]+" ya estaban).\n\nSiguen todas en largo. Para sacar una de rápido: INFO → \"EN TRADING RÁPIDO · tocá para quitar\"."); },300);
+  }
+  const t=renderTabla; renderTabla=function(){ pasar(); t.apply(this,arguments); };
   renderTabla();
 })();
 </script>
