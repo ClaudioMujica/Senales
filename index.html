@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.71</title>
+<title>Señales B4.72</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.71 · 18/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.72 · 18/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5951,9 +5951,9 @@ window.cupo40=function(){
 try{ balancear(true); saveData(); renderTabla(); renderPanel(); }catch(e){ console.error(e); }
 </script>
 <script id="b471-js">
-/* 53 (B4.71) contadores desacoplados · ACCIONAR avisa LARGO + RÁPIDO · guardado agrupado. Borrar este bloque lo revierte. */
+/* 53 (B4.72) contadores desacoplados · ACCIONAR dice qué sigue y avisa LARGO + RÁPIDO · menos redibujado por toque · guardado agrupado. Borrar este bloque (y su <style>) lo revierte. */
 (function(){
-  /* 1) 1A y 3M son de largo: no bajan el rápido; con las dos marcadas hoy bajan el largo. 1M/1S/1D/1H solo rápido */
+  /* ===== A. contadores: 1A y 3M son de largo; 1M/1S/1D/1H solo de rápido ===== */
   const rs=rapSet;
   rapSet=function(c,i,k){
     const r=_opRow(c,i), t=String(k).slice(-2), ancla=(t==="1A"||t==="3M");
@@ -5965,7 +5965,8 @@ try{ balancear(true); saveData(); renderTabla(); renderPanel(); }catch(e){ conso
     if(esHoy(v["1A"])&&esHoy(v["3M"])&&!esHoy(r.ultimaRevision)) revisarFila(c,i);
     else { saveData(); renderTabla(); renderPanel(); }
   };
-  /* 2) en largo y rápido a la vez, la barra de ACCIONAR lo dice y pide las dos revisiones */
+
+  /* ===== B. barra de ACCIONAR: si la señal está en largo y rápido, lo dice y pide las dos ===== */
   const dual=r=>!!r&&!!r.rapido&&(venceHoy(r)||esHoy(r.ultimaRevision));
   const filaM=()=>marca34&&marca34.k!=="op"?_opRow(marca34.c,marca34.id):null;
   const h0=hecha34;
@@ -5978,13 +5979,67 @@ try{ balancear(true); saveData(); renderTabla(); renderPanel(); }catch(e){ conso
     const s=bar34.querySelector(".t small"); if(s&&!/^LARGO \+ RÁPIDO/.test(s.textContent)) s.textContent=s.textContent.replace(/^(RÁPIDO|LARGO)/,"LARGO + RÁPIDO");
     const b=bar34.querySelector("button.rev"); if(b&&b.textContent!=="✓✓ LAS DOS") b.textContent="✓✓ LAS DOS";
   };
-  /* 3) velocidad: varios toques seguidos guardan una sola vez (todo igual, menos trabajo por toque) */
-  const sd=saveData; let t=null;
-  saveData=function(){ if(t) return; t=setTimeout(()=>{ t=null; try{ sd(); }catch(e){ console.error(e); } },250); };
-  const vaciar=()=>{ if(t){ clearTimeout(t); t=null; sd(); } };
-  addEventListener("pagehide",vaciar);
+
+  /* ===== C. velocidad ===== */
+  /* guardado: varios toques seguidos guardan una sola vez; se vuelca al salir de la app */
+  const sd=saveData; let ts=null;
+  saveData=function(){ if(ts) return; ts=setTimeout(()=>{ ts=null; try{ sd(); }catch(e){ console.error(e); } },250); };
+  const vaciar=()=>{ if(ts){ clearTimeout(ts); ts=null; try{ sd(); }catch(e){ console.error(e); } } };
+  addEventListener("pagehide",vaciar); addEventListener("freeze",vaciar);
   document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") vaciar(); });
+  /* redibujado: lo que se pide dos veces en un mismo toque se hace una sola vez, y el panel de la derecha
+     se pone al día un instante después (la tabla responde primero). Nada se saca: solo cambia cuándo se dibuja. */
+  const rtX=renderTabla, rpX=renderPanel;
+  let susT=0,susP=0,pendT=false,pendP=false,tP=null,t0P=0;
+  renderTabla=function(){ if(susT){ pendT=true; return; } const r=rtX.apply(this,arguments); progProx(); return r; };
+  renderPanel=function(){ if(susP){ pendP=true; return; } const r=rpX.apply(this,arguments); progProx(); return r; };
+  function volcar(){ if(pendT&&!susT){ pendT=false; renderTabla(); } if(pendP&&!susP){ pendP=false; renderPanel(); } }
+  function programarPanel(){
+    const ahora=Date.now(); if(!t0P) t0P=ahora; clearTimeout(tP);
+    tP=setTimeout(()=>{ tP=null; t0P=0; volcar(); }, (ahora-t0P>1000)?0:150);
+  }
+  const diferir=f=>function(){ susP++; try{ return f.apply(this,arguments); } finally{ susP--; if(pendP&&!susP) programarPanel(); } };
+  rapSet=diferir(rapSet); pickAngle=diferir(pickAngle); pickPosition=diferir(pickPosition);
+  const loteDe=f=>function(){ susT++; susP++; try{ return f.apply(this,arguments); } finally{ susT--; susP--; volcar(); } };
+  revAmbas=loteDe(revAmbas);
+
+  /* ===== D. el botón ACCIONAR dice qué sigue (a dónde te lleva el toque), sin moverse ni titilar ===== */
+  let ult=null;
+  const c71=cerrar34; cerrar34=function(){ if(marca34) ult={c:marca34.c,id:marca34.id}; c71.apply(this,arguments); progProx(); };
+  const ia=irAccion; irAccion=function(){ ia.apply(this,arguments); progProx(); };
+  function proximo(){
+    if(marca34){ const r=_opRow(marca34.c,marca34.id); return r?{c:marca34.c,r,k:marca34.k}:null; }
+    const l=lista34(), i=(ult&&l.find(x=>x.c===ult.c&&x.r.id===ult.id))||l[0];
+    return i?{c:i.c,r:i.r,k:i.k}:null;
+  }
+  function tipoDe(p){
+    if(p.k==="op") return "OPERANDO";
+    const r=p.r, rap=(p.k==="rap"||p.k==="oro");
+    const pendL=venceHoy(r)&&!esHoy(r.ultimaRevision), pendR=!!r.rapido&&!esHoy((r.rap||{}).ultimaRevision);
+    if(pendL&&pendR) return "LARGO + RÁPIDO";
+    return rap?"RÁPIDO":"LARGO";
+  }
+  let tPr=null;
+  function progProx(){
+    if(tPr) return;
+    tPr=setTimeout(()=>{ tPr=null;
+      const f=document.getElementById("fab35"); if(!f) return;
+      let p=null; try{ p=proximo(); }catch(e){}
+      if(!p){ f.removeAttribute("data-prox"); f.removeAttribute("data-tipo"); return; }
+      const t=tipoDe(p), nom=String(p.r.accion||p.r.nIQ||p.r.nBN||"").trim();
+      const txt=t+(nom?" · "+nom:"");
+      if(f.getAttribute("data-prox")!==txt){ f.setAttribute("data-prox",txt); f.setAttribute("data-tipo",t==="LARGO + RÁPIDO"?"dual":t.toLowerCase()); }
+    },60);
+  }
+  progProx();
 })();
 </script>
+<style id="b471-css">
+/* B4.72 el botón ACCIONAR muestra qué sigue: tipo primero (lo importante), después el nombre; se corta con "…" y nunca ensancha la franja */
+body #hoy-bar #fab35[data-prox]{min-width:0;width:min(318px,38vw);gap:10px}
+body #hoy-bar #fab35[data-prox]::before{content:attr(data-prox);order:2;display:block;min-width:0;max-width:min(190px,22vw);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9.5px;font-weight:800;letter-spacing:.3px;color:#14110a;opacity:.7}
+body #hoy-bar #fab35[data-tipo="dual"]::before{opacity:1;font-weight:900}
+body #hoy-bar #fab35 b{order:3}
+</style>
 </body>
 </html>
