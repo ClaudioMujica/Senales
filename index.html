@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.70</title>
+<title>Señales B4.71</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.70 · 15/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.71 · 18/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5949,6 +5949,42 @@ window.cupo40=function(){
   return {hoy:Math.max(0,TOPE-rapHoy-p1-hechas), futuro:Math.max(10,TOPE-rapNormal-p1Normal)};
 };
 try{ balancear(true); saveData(); renderTabla(); renderPanel(); }catch(e){ console.error(e); }
+</script>
+<script id="b471-js">
+/* 53 (B4.71) contadores desacoplados · ACCIONAR avisa LARGO + RÁPIDO · guardado agrupado. Borrar este bloque lo revierte. */
+(function(){
+  /* 1) 1A y 3M son de largo: no bajan el rápido; con las dos marcadas hoy bajan el largo. 1M/1S/1D/1H solo rápido */
+  const rs=rapSet;
+  rapSet=function(c,i,k){
+    const r=_opRow(c,i), t=String(k).slice(-2), ancla=(t==="1A"||t==="3M");
+    const antes=r?rapDatos(r).ultimaRevision:"";
+    rs.apply(this,arguments);
+    if(!r||!ancla) return;
+    rapDatos(r).ultimaRevision=antes;
+    const v=r.v30||{};
+    if(esHoy(v["1A"])&&esHoy(v["3M"])&&!esHoy(r.ultimaRevision)) revisarFila(c,i);
+    else { saveData(); renderTabla(); renderPanel(); }
+  };
+  /* 2) en largo y rápido a la vez, la barra de ACCIONAR lo dice y pide las dos revisiones */
+  const dual=r=>!!r&&!!r.rapido&&(venceHoy(r)||esHoy(r.ultimaRevision));
+  const filaM=()=>marca34&&marca34.k!=="op"?_opRow(marca34.c,marca34.id):null;
+  const h0=hecha34;
+  hecha34=function(){ const r=filaM(); return dual(r)?(esHoy(r.ultimaRevision)&&esHoy((r.rap||{}).ultimaRevision)):h0(); };
+  const v0=rev34;
+  rev34=function(){ const r=filaM(); if(dual(r)&&!hecha34()) revAmbas(marca34.c,marca34.id); else v0(); };
+  const b0=barra34;
+  barra34=function(){
+    b0(); const r=filaM(); if(!dual(r)) return;
+    const s=bar34.querySelector(".t small"); if(s&&!/^LARGO \+ RÁPIDO/.test(s.textContent)) s.textContent=s.textContent.replace(/^(RÁPIDO|LARGO)/,"LARGO + RÁPIDO");
+    const b=bar34.querySelector("button.rev"); if(b&&b.textContent!=="✓✓ LAS DOS") b.textContent="✓✓ LAS DOS";
+  };
+  /* 3) velocidad: varios toques seguidos guardan una sola vez (todo igual, menos trabajo por toque) */
+  const sd=saveData; let t=null;
+  saveData=function(){ if(t) return; t=setTimeout(()=>{ t=null; try{ sd(); }catch(e){ console.error(e); } },250); };
+  const vaciar=()=>{ if(t){ clearTimeout(t); t=null; sd(); } };
+  addEventListener("pagehide",vaciar);
+  document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="hidden") vaciar(); });
+})();
 </script>
 </body>
 </html>
