@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.73</title>
+<title>Señales B4.74</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.73 · 21/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.74 · 21/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -5681,7 +5681,7 @@ body #hoy-bar button strong{font-weight:800;margin-left:4px;color:#fff}
       const t=b.textContent;
       if(/^Largo: |^Rápido: /.test(t)&&!b.querySelector(".dp59")){ const i=t.indexOf(":"); b.innerHTML=`${t.slice(0,i)}<span class="dp59">:</span> <strong>${t.slice(i+2)}</strong>`; }
       const c=t.match(/^(ACC|CRY|FX|ETF|IDX|MP) (\d+)$/);
-      if(c) b.innerHTML=`${{ACC:"Acciones",CRY:"Cripto",FX:"Forex",ETF:"ETF",IDX:"Índices",MP:"Materias primas"}[c[1]]} <strong>${c[2]}</strong>`;
+      if(c&&!b.querySelector("strong")) b.innerHTML=`${{ACC:"Acciones",CRY:"Cripto",FX:"Forex",ETF:"ETF",IDX:"Índices",MP:"Materias primas"}[c[1]]} <strong>${c[2]}</strong>`;
     });
     const m=s&&s.textContent.match(/hay (\d+) atrasadas/);
     if(m){ s.title=s.textContent; s.textContent=`Atrasadas en espera: ${m[1]}`; }
@@ -6055,6 +6055,7 @@ body #hoy-bar #fab35 b{order:3}
 /* carteles: misma palabra en todos lados — TE FALTA HOY · ✓ HECHA HOY · vuelve */
 .rap-tag.f73,.lp-av.f73{color:#0e1116 !important;background:var(--cel,#58cbdc) !important;border-radius:4px;padding:1px 5px;font-weight:800 !important}
 .lp-av.f73{background:var(--oro,#d9b44a) !important;display:inline-block !important;width:auto !important;margin-top:2px}
+#panel-outer .rr .lp-av.f73{background:transparent !important;color:var(--oro,#d9b44a) !important;padding:0 !important}
 .rap-tag.h73,.lp-av.h73{color:var(--ok,#57b583) !important;background:transparent !important;font-weight:700 !important}
 .rap-tag.v73{opacity:.75}
 /* barra de abajo: estado de cada lado y el paso que sigue */
@@ -6191,7 +6192,7 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
     const cerrar=()=>{ o.classList.remove("on"); setTimeout(()=>o.remove(),380); };
     o.addEventListener("click",cerrar);
     requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("on")));
-    setTimeout(cerrar,3600);
+    setTimeout(cerrar,6500);
   }
   function chequear(){
     clearTimeout(tC);
@@ -6214,6 +6215,98 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
     const btn=bar34.querySelector("button.sig"); if(!btn||!btn.firstChild) return;
     if(btn.firstChild.textContent==="No queda otra"){ btn.firstChild.textContent="Día completo"; btn.lastChild.textContent="Ver resumen ▸"; }
   };
+})();
+</script>
+
+<style id="b474-css">
+/* 55 (B4.74) rápido selecciona la fila como largo: primer toque la marca en celeste, los siguientes editan. Borrar este bloque y su script lo revierte. */
+#rap-wrap-outer tr.foco74>td{box-shadow:inset 0 2px 0 #00E5FF,inset 0 -2px 0 #00E5FF !important}
+#rap-wrap-outer tr.foco74>td.td-rev{box-shadow:inset 3px 0 0 #00E5FF,inset 0 2px 0 #00E5FF,inset 0 -2px 0 #00E5FF !important}
+#rap-wrap-outer tr.foco74>td:last-child{box-shadow:inset -2px 0 0 #00E5FF,inset 0 2px 0 #00E5FF,inset 0 -2px 0 #00E5FF !important}
+#rap-wrap-outer tr.foco74>td.td-accion{background-color:#062830 !important}
+#rap-wrap-outer tr.foco74 .temp-cell2{box-shadow:0 0 0 1px rgba(0,229,255,.5);border-radius:6px}
+</style>
+<script id="b474-js">
+(function(){
+  const w=document.getElementById("rap-wrap-outer");
+  let foco=null;
+  const clave=tr=>{ const a=tr&&tr.querySelector("td.td-accion"), m=a&&(a.getAttribute("onclick")||"").match(/openModal\('([^']+)',(\d+)\)/); return m?m[1]+"|"+m[2]:null; };
+  function pintar(){
+    w.querySelectorAll("tr.foco74").forEach(t=>t.classList.remove("foco74"));
+    if(!foco||activeTab!=="RAPIDO") return;
+    for(const tr of w.querySelectorAll("tbody tr")) if(clave(tr)===foco){ tr.classList.add("foco74"); break; }
+  }
+  /* como en largo: si la fila no está elegida, el primer toque solo la elige; el nombre (INFO) abre siempre */
+  w.addEventListener("click",e=>{
+    const tr=e.target.closest("tbody tr"); if(!tr) return;
+    const k=clave(tr); if(!k) return;
+    if(e.target.closest("td.td-accion")){ if(foco!==k){ foco=k; pintar(); } return; }
+    if(!e.target.closest(".td-temp,.td-rev")) return;
+    if(foco===k) return;
+    e.stopPropagation(); e.preventDefault();
+    foco=k; pintar();
+  },true);
+  const t=renderTabla; renderTabla=function(){ const x=t.apply(this,arguments); pintar(); return x; };
+  const st=switchTab; switchTab=function(){ const a=activeTab, ra=typeof rapCat!=="undefined"?rapCat:""; const x=st.apply(this,arguments); if(a!==activeTab) foco=null; pintar(); return x; };
+  /* ABRIR / SIGUIENTE en rápido dejan la fila ya elegida, como en largo */
+  const ia=irAccion; irAccion=function(c,id,k){ if(k==="rap"||k==="oro") foco=c+"|"+id; const x=ia.apply(this,arguments); pintar(); return x; };
+})();
+</script>
+
+<style id="b474b-css">
+/* 56 (B4.74) +5 PARA ADELANTAR: suma 5 más a revisar hoy, elegidas por la misma lógica de la plantilla. Borrar este bloque y su script lo revierte. */
+#mh .cab34 .cab .adel74,#dia73 .adel74,#mh .dia73 .adel74{border:1px solid var(--oro,#d9b44a) !important;background:transparent !important;color:var(--oro,#d9b44a) !important;border-radius:14px !important;font-weight:800 !important;font-size:12px !important;padding:6px 12px !important;margin-right:6px;cursor:pointer}
+#dia73 .adel74,#mh .dia73 .adel74{display:inline-block;margin:14px 0 0 8px}
+#mh .cab34 .cab .adel74:active,#dia73 .adel74:active{background:rgba(217,180,74,.15) !important}
+</style>
+<script id="b474b-js">
+(function(){
+  const K="senales_adel74";
+  const hoyS=()=>{ const d=new Date(); return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+  const leer=()=>{ try{ const o=JSON.parse(localStorage.getItem(K)||"null"); return o&&o.f===hoyS()?o:{f:hoyS(),rap:[]}; }catch(e){ return {f:hoyS(),rap:[]}; } };
+  const clave=(c,r)=>c+"|"+r.id;
+  /* rápido: las adelantadas entran a "para hoy" solo por hoy (no tocan fechas ni balanceo) */
+  const pr=planRapido;
+  planRapido=function(){
+    const p=pr.apply(this,arguments); if(p._x74) return p; p._x74=true;
+    const ad=new Set(leer().rap); if(!ad.size) return p;
+    p.todas.forEach(i=>{ if(!i.enHoy&&!i.hecha&&ad.has(clave(i.c,i.r))){ i.enHoy=true; i.enEspera=false; p.hoy.push(i); const k=p.espera.indexOf(i); if(k>=0) p.espera.splice(k,1); } });
+    return p;
+  };
+  const RANGO={P1:0,P2:1,P3:2,LP:3};
+  function adelantar(n){
+    const dia=new Date().getDay(); if(dia===0){ opToast("Hoy no se opera"); return; }
+    const p=planRapido(), ad=leer(), usadas=new Set(mhCola().flatMap(x=>x[2]).map(i=>i.r)), elegidas=[];
+    /* 1) rápido: primero las que el tope pasó a otro día, después las que vencen más pronto */
+    const rap=[...p.espera, ...p.todas.filter(i=>!i.enHoy&&!i.hecha&&!i.enEspera&&habil34(i.c)).sort((a,b)=>(a.n.p-b.n.p)||((a.n.cada-(a.d===Infinity?99999:a.d))-(b.n.cada-(b.d===Infinity?99999:b.d))))];
+    for(const i of rap){ if(elegidas.length>=n) break; if(usadas.has(i.r)) continue; usadas.add(i.r); elegidas.push({c:i.c,r:i.r,t:"rap"}); }
+    /* 2) largo: P1, P2, P3, LP y sin clasificar; dentro de cada una, la que más cerca está de vencer */
+    if(elegidas.length<n){
+      const l=[]; CATS.forEach(c=>{ if(!habil34(c)) return; (data[c]||[]).forEach(r=>{ if(usadas.has(r)||!_conNombre(r)||esHoy(r.ultimaRevision)||venceHoy(r)||r.proxRev) return; l.push({c,r,o:RANGO[r.os]??4,q:ratioVencimiento(r)}); }); });
+      l.sort((a,b)=>a.o-b.o||b.q-a.q);
+      for(const i of l){ if(elegidas.length>=n) break; elegidas.push({c:i.c,r:i.r,t:"largo"}); }
+    }
+    if(!elegidas.length){ opToast("No queda nada para adelantar hoy"); return; }
+    const hoyISO=new Date().toISOString();
+    elegidas.forEach(e=>{ if(e.t==="rap") ad.rap.push(clave(e.c,e.r)); else e.r.proxRev=hoyISO; });
+    try{ localStorage.setItem(K,JSON.stringify(ad)); localStorage.removeItem("senales_dia73_"+new Date().getFullYear()+"-"+(new Date().getMonth()+1)+"-"+new Date().getDate()); }catch(e){}
+    saveData(); renderTabla(); renderPanel();
+    const nr=elegidas.filter(e=>e.t==="rap").length, nl=elegidas.length-nr;
+    opToast("Sumé "+elegidas.length+" para hoy"+(nr&&nl?": "+nr+" de rápido y "+nl+" de largo":nr?" de rápido":" de largo"));
+    const o=document.getElementById("dia73"); if(o) o.remove();
+    mhAbrir();
+  }
+  window.adelantar74=adelantar;
+  const boton=()=>new Date().getDay()===0?"":`<button class="adel74" onclick="event.stopPropagation();adelantar74(5)">+5 PARA ADELANTAR</button>`;
+  /* en el panel de acción (siempre) y en el cierre del día */
+  const pp=pintarPanel34;
+  pintarPanel34=function(mh){
+    pp.apply(this,arguments);
+    const cab=mh.querySelector(".cab34 .cab"), cerrar=cab&&cab.querySelector("button");
+    if(cab&&!cab.querySelector(".adel74")&&boton()) cerrar.insertAdjacentHTML("beforebegin",boton());
+    const d=mh.querySelector(".dia73"); if(d&&!d.querySelector(".adel74")&&boton()) d.insertAdjacentHTML("beforeend","<br>"+boton());
+  };
+  new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.id==="dia73"&&boton()){ const c=n.querySelector(".n"); if(c) c.insertAdjacentHTML("afterend",boton()); } }))).observe(document.body,{childList:true});
 })();
 </script>
 
