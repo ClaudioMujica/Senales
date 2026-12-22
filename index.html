@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.72</title>
+<title>Señales B4.73</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.72 · 18/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.73 · 21/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -6041,5 +6041,181 @@ body #hoy-bar #fab35[data-prox]::before{content:attr(data-prox);order:2;display:
 body #hoy-bar #fab35[data-tipo="dual"]::before{opacity:1;font-weight:900}
 body #hoy-bar #fab35 b{order:3}
 </style>
+<style id="b473-css">
+/* 54 (B4.73) marca celeste visible en rápido (también en iPad) · seguir en rápido · carteles claros · cierre del día. Borrar este bloque y su script lo revierte. */
+/* rápido: la marca se pinta en cada casillero (en iPad el borde de la fila no se dibuja y los casilleros lo tapaban). Largo queda igual. */
+#rap-wrap-outer tr.marca34>td{box-shadow:inset 0 3px 0 var(--mc),inset 0 -3px 0 var(--mc) !important}
+#rap-wrap-outer tr.marca34>td.td-rev{box-shadow:inset 4px 0 0 var(--mc),inset 0 3px 0 var(--mc),inset 0 -3px 0 var(--mc) !important}
+#rap-wrap-outer tr.marca34>td:last-child{box-shadow:inset -3px 0 0 var(--mc),inset 0 3px 0 var(--mc),inset 0 -3px 0 var(--mc) !important}
+#rap-wrap-outer tr.marca34>td.td-accion{background-image:linear-gradient(90deg,rgba(77,208,225,.30),rgba(77,208,225,.05) 85%) !important}
+#rap-wrap-outer tr.marca34>td.td-accion .acc-name{color:#fff !important;font-weight:800}
+#rap-wrap-outer tr.marca34 .temp-cell2{box-shadow:0 0 0 1px rgba(77,208,225,.55);border-radius:6px}
+#rap-wrap-outer tr.titila34{animation:none !important}
+#rap-wrap-outer tr.titila34>td{animation:titila34 .55s ease-in-out 3}
+/* carteles: misma palabra en todos lados — TE FALTA HOY · ✓ HECHA HOY · vuelve */
+.rap-tag.f73,.lp-av.f73{color:#0e1116 !important;background:var(--cel,#58cbdc) !important;border-radius:4px;padding:1px 5px;font-weight:800 !important}
+.lp-av.f73{background:var(--oro,#d9b44a) !important;display:inline-block !important;width:auto !important;margin-top:2px}
+.rap-tag.h73,.lp-av.h73{color:var(--ok,#57b583) !important;background:transparent !important;font-weight:700 !important}
+.rap-tag.v73{opacity:.75}
+/* barra de abajo: estado de cada lado y el paso que sigue */
+#acc34 .t small .e73{font-style:normal;font-weight:800;letter-spacing:.4px}
+#acc34 .t small .e73.h{color:var(--ok,#57b583)}
+#acc34 .t small .e73.f{color:var(--cel,#58cbdc)}
+#acc34 .t small .e73.fl{color:var(--oro,#d9b44a)}
+#acc34 button.seg73{background:var(--cel,#58cbdc) !important;border-color:var(--cel,#58cbdc) !important;color:#0e1116 !important;font-weight:900 !important}
+#acc34 button.seg73.llega{animation:llega73 .5s ease-out 2}
+@keyframes llega73{0%,100%{transform:scale(1)}50%{transform:scale(1.06);box-shadow:0 0 0 6px rgba(88,203,220,.22)}}
+body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:800;color:#0e1116;background:var(--cel,#58cbdc);border-radius:14px;padding:5px 12px;pointer-events:none;animation:aviso73 2.4s ease forwards}
+@keyframes aviso73{0%{opacity:0;transform:translate(-50%,6px)}12%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-4px)}}
+/* día completo: cierre cálido y sobrio */
+#dia73{position:fixed;inset:0;z-index:2000;display:flex;align-items:center;justify-content:center;background:rgba(8,10,13,.55);opacity:0;transition:opacity .35s ease;cursor:pointer}
+#dia73.on{opacity:1}
+#dia73 .c{position:relative;min-width:280px;max-width:86vw;padding:28px 34px 24px;border-radius:22px;text-align:center;color:var(--t1,#e6e9ee);
+ background:radial-gradient(120% 90% at 50% 0%,rgba(217,180,74,.20),rgba(217,180,74,0) 60%),#161b22;border:1px solid rgba(217,180,74,.45);
+ box-shadow:0 18px 60px rgba(0,0,0,.6),0 0 0 1px rgba(255,255,255,.03) inset;transform:translateY(10px) scale(.97);transition:transform .45s cubic-bezier(.2,.8,.2,1)}
+#dia73.on .c{transform:none}
+#dia73 svg{width:74px;height:74px;display:block;margin:0 auto 12px}
+#dia73 .ar{fill:none;stroke:var(--oro,#d9b44a);stroke-width:3;stroke-linecap:round;stroke-dasharray:214;stroke-dashoffset:214;transition:stroke-dashoffset 1s ease .15s}
+#dia73 .ck{fill:none;stroke:var(--oro,#d9b44a);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:44;stroke-dashoffset:44;transition:stroke-dashoffset .45s ease 1.05s}
+#dia73.on .ar,#dia73.on .ck{stroke-dashoffset:0}
+#dia73 .k{font-size:11px;font-weight:800;letter-spacing:2.4px;color:var(--oro,#d9b44a)}
+#dia73 .h{font-size:22px;font-weight:800;margin:6px 0 4px}
+#dia73 .s{font-size:13px;color:var(--t2,#8b95a3);line-height:1.4}
+#dia73 .n{display:inline-block;margin-top:14px;font-size:12px;font-weight:700;color:var(--t1,#e6e9ee);border:1px solid rgba(217,180,74,.4);border-radius:12px;padding:4px 12px}
+#mh .dia73{margin:14px 4px;padding:18px;border-radius:16px;text-align:center;background:radial-gradient(120% 90% at 50% 0%,rgba(217,180,74,.16),rgba(217,180,74,0) 65%),#171c23;border:1px solid rgba(217,180,74,.35)}
+#mh .dia73 b{display:block;font-size:16px;color:var(--oro,#d9b44a);letter-spacing:.5px;margin-bottom:4px}
+#mh .dia73 span{font-size:12px;color:var(--t2,#8b95a3)}
+@media (prefers-reduced-motion:reduce){#dia73,#dia73 .c,#dia73 .ar,#dia73 .ck,.aviso73,#acc34 button.seg73.llega,#rap-wrap-outer tr.titila34>td{transition:none !important;animation:none !important}#dia73 .ar,#dia73 .ck{stroke-dashoffset:0}}
+</style>
+<script id="b473-js">
+(function(){
+  /* ===== estado de cada lado de una señal: "f" te falta hoy · "h" hecha hoy · "" no toca ===== */
+  /* velocidad: el plan de rápido se calculaba una vez por cada fila al dibujar; ahora una vez por toque (mismo resultado) */
+  const pr0=planRapido; let prC=null;
+  planRapido=function(){ if(prC) return prC; prC=pr0.apply(this,arguments); queueMicrotask(()=>{ prC=null; }); return prC; };
+  const sd73=saveData; saveData=function(){ prC=null; return sd73.apply(this,arguments); };
+  let plan=null;
+  const planHoy=()=>planRapido();
+  const ladoL=r=>esHoy(r.ultimaRevision)?"h":(venceHoy(r)?"f":"");
+  const ladoR=r=>{ if(!r.rapido) return ""; if(esHoy((r.rap||{}).ultimaRevision)) return "h"; const i=planHoy().m.get(r); return i&&i.enHoy?"f":""; };
+  const filaM=()=>marca34&&marca34.k!=="op"?_opRow(marca34.c,marca34.id):null;
+  const ambos=r=>!!r&&!!r.rapido&&(ladoL(r)!==""||ladoR(r)!=="");
+  window.estado73=r=>({L:ladoL(r),R:ladoR(r)});
+
+  /* ===== carteles de las tablas, con las mismas palabras ===== */
+  function carteles(){
+    plan=null;
+    if(CATS.includes(activeTab)){
+      document.querySelectorAll("#tbody .rap-tag").forEach(t=>{
+        const tr=t.closest("tr"), r=tr&&_opRow(activeTab,+tr.id.slice(2)); if(!r) return;
+        const R=ladoR(r), txt=R==="f"?"RÁPIDO: TE FALTA HOY":R==="h"?"RÁPIDO ✓ HECHA HOY":"EN RÁPIDO · hoy no toca";
+        if(t.textContent!==txt){ t.textContent=txt; t.classList.toggle("f73",R==="f"); t.classList.toggle("h73",R==="h"); t.classList.toggle("v73",!R); }
+      });
+    } else if(activeTab==="RAPIDO"){
+      document.querySelectorAll("#rap-wrap-outer td.td-accion .lp-av").forEach(lpAv);
+      document.querySelectorAll("#rap-wrap-outer .e34.hoy").forEach(e=>{ if(e.textContent==="PARA HOY") e.textContent="RÁPIDO: TE FALTA HOY"; });
+    }
+    document.querySelectorAll("#panel-outer .rr .lp-av").forEach(lpAv);
+  }
+  function lpAv(a){
+        const o=a.parentNode.matches("td")?a.parentNode:a.parentNode.querySelector(".n");
+        const m=o&&(o.getAttribute("onclick")||"").match(/openModal\('([^']+)',(\d+)\)/), r=m&&_opRow(m[1],+m[2]); if(!r) return;
+        const L=ladoL(r), f=(a.textContent.match(/\d\d\/\d\d/)||[])[0];
+        const txt=L==="f"?"LARGO: TE FALTA HOY":L==="h"?"LARGO ✓ HECHA HOY":"Largo vuelve "+(f||"");
+        if(a.textContent!==txt){ a.textContent=txt; a.classList.toggle("f73",L==="f"); a.classList.toggle("h73",L==="h"); }
+  }
+  const t=renderTabla; renderTabla=function(){ prC=null; const x=t.apply(this,arguments); try{ carteles(); }catch(e){ console.error(e); } return x; };
+
+  /* ===== barra de abajo: qué está hecho, qué falta y el paso que sigue ===== */
+  let ultimoL=null, ultimaClave="", llegaHasta=0;
+  const enRap=()=>!!marca34&&!!marca34.rap;
+  function accion(r){
+    const L=ladoL(r), R=ladoR(r);
+    if(L==="f"&&R==="f") return "dos";
+    if(R==="f") return enRap()?"rap":(L==="h"?"seguir":"rap");
+    if(L==="f") return "largo";
+    return null;
+  }
+  const b0=barra34;
+  barra34=function(){
+    b0.apply(this,arguments);
+    const r=filaM(); if(!ambos(r)) { ultimoL=null; return; }
+    const L=ladoL(r), R=ladoR(r), clave=marca34.c+"|"+marca34.id+"|"+marca34.k;
+    const s=bar34.querySelector(".t small");
+    if(s){ const q=(s.textContent.match(/quedan \d+/)||[""])[0];
+      const parte=(n,x,c)=>x?`<i class="e73 ${x==="h"?"h":c}">${n} ${x==="h"?"✓":"falta"}</i>`:"";
+      const pts=[parte("LARGO",L,"fl"),parte("RÁPIDO",R,"f")].filter(Boolean);
+      s.innerHTML=pts.join(" · ")+(q&&pts.length<2?" · "+q:""); }
+    const b=bar34.querySelector("button.rev,button.ok,button.seg73"), a=accion(r);
+    if(b){
+      b.classList.remove("seg73","llega");
+      if(a==="seguir"){ b.className="seg73"; b.textContent="SEGUIR EN RÁPIDO ▸"; }
+      else if(a==="dos"){ b.className="rev"; b.textContent="✓✓ LAS DOS"; }
+      else if(a==="rap"){ b.className="rev"; b.textContent="✓ REV RÁPIDO"; }
+      else if(a==="largo"){ b.className="rev"; b.textContent="✓ REV LARGO"; }
+      else { b.className="ok"; b.textContent=(L&&R)?"✔ LAS DOS HECHAS":"✔ LISTA"; }
+    }
+    /* recién terminaste el largo: aviso corto y el botón invita a seguir */
+    if(clave===ultimaClave&&ultimoL==="f"&&L==="h"&&a==="seguir"&&b){
+      llegaHasta=Date.now()+1000;
+      document.querySelectorAll("#aviso73").forEach(e=>e.remove());
+      const v=document.createElement("div"); v.id="aviso73"; v.className="aviso73"; v.textContent="Largo listo · seguí en rápido"; document.body.appendChild(v);
+      setTimeout(()=>v.remove(),2500);
+    }
+    if(b&&a==="seguir"&&Date.now()<llegaHasta) b.classList.add("llega");
+    ultimaClave=clave; ultimoL=L;
+  };
+  const h0=hecha34;
+  hecha34=function(){ const r=filaM(); return ambos(r)?(ladoL(r)!=="f"&&ladoR(r)!=="f"):h0(); };
+  const v0=rev34;
+  rev34=function(){
+    const r=filaM(); if(!ambos(r)) return v0();
+    const a=accion(r), c=marca34.c, id=marca34.id;
+    if(a==="seguir") return irAccion(c,id,"rap");
+    if(a==="dos") return revAmbas(c,id);
+    if(a==="rap") return rapRevisar(c,id);
+    if(a==="largo") return revisarFila(c,id);
+  };
+
+  /* ===== día completo: cuando no queda nada pendiente, un cierre cálido (una vez por día) ===== */
+  const hoyK=()=>{ const d=new Date(); return "senales_dia73_"+d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate(); };
+  let antes=null, tC=null;
+  const pendientes=()=>mhCola().flatMap(s=>s[2]).filter(i=>!i.ok&&i.k!=="op"&&i.k!=="prog").length;
+  function mostrar(){
+    try{ if(localStorage.getItem(hoyK())) return; localStorage.setItem(hoyK(),"1"); }catch(e){}
+    const n=hechasHoy34();
+    const o=document.createElement("div"); o.id="dia73";
+    o.innerHTML=`<div class="c"><svg viewBox="0 0 80 80"><circle class="ar" cx="40" cy="40" r="34" transform="rotate(-90 40 40)"/><path class="ck" d="M26 41 l10 10 l19 -21"/></svg>
+      <div class="k">DÍA COMPLETO</div><div class="h">Estás al día</div><div class="s">Revisaste todo lo que tocaba hoy.<br>Ahora, a operar con calma.</div><div class="n">${n} revisadas hoy</div></div>`;
+    document.body.appendChild(o);
+    const cerrar=()=>{ o.classList.remove("on"); setTimeout(()=>o.remove(),380); };
+    o.addEventListener("click",cerrar);
+    requestAnimationFrame(()=>requestAnimationFrame(()=>o.classList.add("on")));
+    setTimeout(cerrar,3600);
+  }
+  function chequear(){
+    clearTimeout(tC);
+    tC=setTimeout(()=>{ let n; try{ n=pendientes(); }catch(e){ return; }
+      if(antes!==null&&antes>0&&n===0&&new Date().getDay()!==0) mostrar();
+      antes=n; },450);
+  }
+  const p=renderPanel; renderPanel=function(){ prC=null; const x=p.apply(this,arguments); try{ plan=null; document.querySelectorAll("#panel-outer .rr .lp-av").forEach(lpAv); }catch(e){} chequear(); return x; };
+  chequear();
+  /* panel de acción y botón siguiente cuando no queda nada: el mismo tono */
+  const pp=pintarPanel34;
+  pintarPanel34=function(mh){
+    pp.apply(this,arguments);
+    const v=[...mh.querySelectorAll(".nada")].find(e=>/Nada pendiente/.test(e.textContent));
+    if(v){ const d=document.createElement("div"); d.className="dia73"; d.innerHTML=`<b>Día completo</b><span>${hechasHoy34()} revisadas hoy · estás al día</span>`; v.replaceWith(d); }
+  };
+  const bs=barra34;
+  barra34=function(){
+    bs.apply(this,arguments);
+    const btn=bar34.querySelector("button.sig"); if(!btn||!btn.firstChild) return;
+    if(btn.firstChild.textContent==="No queda otra"){ btn.firstChild.textContent="Día completo"; btn.lastChild.textContent="Ver resumen ▸"; }
+  };
+})();
+</script>
+
 </body>
 </html>
