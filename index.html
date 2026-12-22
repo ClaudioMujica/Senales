@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.74</title>
+<title>Señales B4.75</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.74 · 21/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.75 · 21/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -6233,8 +6233,9 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
   const clave=tr=>{ const a=tr&&tr.querySelector("td.td-accion"), m=a&&(a.getAttribute("onclick")||"").match(/openModal\('([^']+)',(\d+)\)/); return m?m[1]+"|"+m[2]:null; };
   function pintar(){
     w.querySelectorAll("tr.foco74").forEach(t=>t.classList.remove("foco74"));
-    if(!foco||activeTab!=="RAPIDO") return;
-    for(const tr of w.querySelectorAll("tbody tr")) if(clave(tr)===foco){ tr.classList.add("foco74"); break; }
+    let hay=false;
+    if(foco&&activeTab==="RAPIDO") for(const tr of w.querySelectorAll("tbody tr")) if(clave(tr)===foco){ tr.classList.add("foco74"); hay=true; break; }
+    w.classList.toggle("hayfoco74",hay);
   }
   /* como en largo: si la fila no está elegida, el primer toque solo la elige; el nombre (INFO) abre siempre */
   w.addEventListener("click",e=>{
@@ -6249,7 +6250,7 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
   const t=renderTabla; renderTabla=function(){ const x=t.apply(this,arguments); pintar(); return x; };
   const st=switchTab; switchTab=function(){ const a=activeTab, ra=typeof rapCat!=="undefined"?rapCat:""; const x=st.apply(this,arguments); if(a!==activeTab) foco=null; pintar(); return x; };
   /* ABRIR / SIGUIENTE en rápido dejan la fila ya elegida, como en largo */
-  const ia=irAccion; irAccion=function(c,id,k){ if(k==="rap"||k==="oro") foco=c+"|"+id; const x=ia.apply(this,arguments); pintar(); return x; };
+  const ia=irAccion; irAccion=function(c,id,k){ const x=ia.apply(this,arguments); if(k==="rap"||k==="oro") foco=c+"|"+id; pintar(); return x; };
 })();
 </script>
 
@@ -6307,6 +6308,52 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
     const d=mh.querySelector(".dia73"); if(d&&!d.querySelector(".adel74")&&boton()) d.insertAdjacentHTML("beforeend","<br>"+boton());
   };
   new MutationObserver(ms=>ms.forEach(m=>m.addedNodes.forEach(n=>{ if(n.id==="dia73"&&boton()){ const c=n.querySelector(".n"); if(c) c.insertAdjacentHTML("afterend",boton()); } }))).observe(document.body,{childList:true});
+})();
+</script>
+
+<style id="b475-css">
+/* 57 (B4.75) una sola fila marcada en rápido · la línea celeste late suave · reflejo en la pestaña al cambiar de categoría. Borrar este bloque y su script lo revierte. */
+/* una sola marca: si elegiste otra fila, la de ACCIONAR deja de dibujarse (sigue siendo a donde te lleva la barra) */
+#rap-wrap-outer tr.foco74,#rap-wrap-outer tr.marca34{outline:none !important}
+#rap-wrap-outer.hayfoco74 tr.marca34:not(.foco74)>td{box-shadow:none !important}
+#rap-wrap-outer.hayfoco74 tr.marca34:not(.foco74)>td.td-accion{background-image:none !important}
+#rap-wrap-outer.hayfoco74 tr.marca34:not(.foco74) .temp-cell2{box-shadow:none !important}
+#rap-wrap-outer.hayfoco74 tr.marca34:not(.foco74) .acc-name{color:inherit !important;font-weight:inherit !important}
+/* la línea celeste late: doble pulso corto y una pausa larga, solo opacidad (no frena nada) */
+#rap-wrap-outer tr.foco74>td,#rap-wrap-outer:not(.hayfoco74) tr.marca34>td{position:relative;box-shadow:none !important}
+#rap-wrap-outer tr.foco74>td::after,#rap-wrap-outer:not(.hayfoco74) tr.marca34>td::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:2;
+ box-shadow:inset 0 2px 0 #00E5FF,inset 0 -2px 0 #00E5FF;animation:latido75 2.4s ease-in-out infinite;will-change:opacity}
+#rap-wrap-outer tr.foco74>td.td-rev::after,#rap-wrap-outer:not(.hayfoco74) tr.marca34>td.td-rev::after{box-shadow:inset 3px 0 0 #00E5FF,inset 0 2px 0 #00E5FF,inset 0 -2px 0 #00E5FF}
+#rap-wrap-outer tr.foco74>td:last-child::after,#rap-wrap-outer:not(.hayfoco74) tr.marca34>td:last-child::after{box-shadow:inset -2px 0 0 #00E5FF,inset 0 2px 0 #00E5FF,inset 0 -2px 0 #00E5FF}
+@keyframes latido75{0%{opacity:.55}9%{opacity:1}18%{opacity:.62}27%{opacity:.92}46%,100%{opacity:.55}}
+/* reflejo que cruza la pestaña a la que llegás */
+.tab-btn.brillo75{position:relative;overflow:hidden}
+.tab-btn.brillo75::after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:50%;pointer-events:none;
+ background:linear-gradient(100deg,rgba(255,255,255,0),rgba(255,255,255,.30),rgba(255,255,255,0));animation:brillo75 .85s ease-out var(--d75,0ms) forwards}
+@keyframes brillo75{from{transform:translateX(0)}to{transform:translateX(340%)}}
+@media (prefers-reduced-motion:reduce){#rap-wrap-outer tr.foco74>td::after,#rap-wrap-outer tr.marca34>td::after{animation:none !important;opacity:1}.tab-btn.brillo75::after{display:none}}
+</style>
+<script id="b475-js">
+(function(){
+  /* reflejo: solo cuando cambia la pestaña de categoría (a mano o porque ACCIONAR te llevó) */
+  let k0=null, desde=0;
+  const clave=()=>activeTab+"|"+(activeTab==="RAPIDO"&&typeof rapCat!=="undefined"?rapCat:"");
+  const activa=()=>document.querySelector(activeTab==="RAPIDO"?"#rap-tabs .tab-btn.active":"#tabs .tab-btn.active");
+  function poner(){
+    const b=activa(); if(!b) return;
+    const pasado=Date.now()-desde; if(pasado>850) return;
+    if(!b.classList.contains("brillo75")){ b.style.setProperty("--d75",(-pasado)+"ms"); b.classList.add("brillo75"); }
+  }
+  const rt=renderTabs;
+  renderTabs=function(){
+    const x=rt.apply(this,arguments);
+    const k=clave();
+    const [t,c]=k.split("|"); if(k0!==null&&k!==k0&&(CATS.includes(t)||CATS.includes(c))) desde=Date.now();
+    if(k0===null||k!==k0) k0=k;
+    if(desde) requestAnimationFrame(poner);
+    return x;
+  };
+  k0=clave();
 })();
 </script>
 
