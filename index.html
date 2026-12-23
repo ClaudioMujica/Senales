@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.77</title>
+<title>Señales B4.78</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.77 · 23/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.78 · 23/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -3807,8 +3807,8 @@ renderTabla=function(){
     const q=document.getElementById("search").value.toLowerCase();
     const l=rapLista().filter(i=>!q||i.r.accion.toLowerCase().includes(q));
     w.style.display="block";
-    const fijo=[]; CATS.forEach(c=>(data[c]||[]).forEach(r=>{ const it=l.find(i=>i.cat===c&&i.r===r); if(it) fijo.push(it); }));
-    w.innerHTML=l.length?fijo.map(rapCard).join(""):`<div class="gan-empty-msg">Nada en rápido. Abrí INFO en una señal y tocá "Enviar a Trading rápido".</div>`;
+    /* B4.78: con filas, la tabla de rápido (más abajo) reemplaza siempre estas tarjetas: no se arman para nada */
+    w.innerHTML=l.length?"":`<div class="gan-empty-msg">Nada en rápido. Abrí INFO en una señal y tocá "Enviar a Trading rápido".</div>`;
     return;
   }
   w.style.display="none"; _renderTabla();
@@ -4131,7 +4131,7 @@ function rapFila(it){
 const _rt411=renderTabla;
 renderTabla=function(){
   _rt411();
-  if(activeTab!=="RAPIDO") return;
+  if(activeTab!=="RAPIDO"||(typeof rapCat!=="undefined"&&rapCat)) return; /* B4.78: con categoría elegida la dibuja la tabla de la categoría */
   const q=document.getElementById("search").value.toLowerCase();
   const l=[]; CATS.forEach(c=>(data[c]||[]).forEach(r=>{ if(r.rapido&&(!q||String(r.accion||"").toLowerCase().includes(q))) l.push({r,cat:c}); }));
   if(l.length) document.getElementById("rap-wrap-outer").innerHTML=`<table><thead><tr><th>#</th><th>ACCIÓN</th><th>1A</th><th>3M</th><th>1M</th><th>1S</th><th>1D</th><th>1H</th></tr></thead><tbody>${l.map(rapFila).join("")}</tbody></table>`;
@@ -4294,16 +4294,15 @@ renderTabla(); renderPanel();
 /* 18 · en la tabla rápida: medalla de largo antes del nombre, marca de oro rápido y notas */
 const _fila416=rapFila;
 rapFila=function(it){
-  const t=document.createElement("template"); t.innerHTML="<table><tbody>"+_fila416(it)+"</tbody></table>";
-  const tr=t.content.querySelector("tr"), n=tr.querySelector(".acc-name");
-  n.querySelectorAll(".med").forEach(e=>e.remove());
+  /* B4.78: el mismo resultado que antes, armado como texto en vez de crear y desarmar cada fila en el DOM */
+  const s=_fila416(it), A='<div class="acc-name">', i=s.indexOf(A), j=i<0?-1:s.indexOf("</div>",i);
+  if(j<0) return s;
   const m=medalla(it.r);
-  if(m) n.insertAdjacentHTML("afterbegin",`<span class="med" title="largo ${m}">${MED_ICO[m]}</span>`);
-  if(esOro(it.r)) n.insertAdjacentHTML("beforeend",'<span class="oro-r">ORO RÁPIDO</span>');
-  if(notasDeFila(it.cat,it.r.id).length){
-    n.insertAdjacentHTML("beforeend",`<span onclick="abrirNotaQuick('${it.cat}',${it.r.id},event)">${filaCritica(it.cat,it.r.id)?"❗":""}${filaCP(it.cat,it.r.id)?"⚡":""}📝</span>`);
-  }
-  return tr.outerHTML;
+  let pre=m?`<span class="med" title="largo ${m}">${MED_ICO[m]}</span>`:"", post="";
+  if(esOro(it.r)) post+='<span class="oro-r">ORO RÁPIDO</span>';
+  if(notasDeFila(it.cat,it.r.id).length) post+=`<span onclick="abrirNotaQuick('${it.cat}',${it.r.id},event)">${filaCritica(it.cat,it.r.id)?"❗":""}${filaCP(it.cat,it.r.id)?"⚡":""}📝</span>`;
+  const inner=s.slice(i+A.length,j).replace(/<span class="med">[^<]*<\/span>/g,"");
+  return s.slice(0,i+A.length)+pre+inner+post+s.slice(j);
 };
 renderTabla();
 </script>
@@ -6433,6 +6432,28 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
     return "Mirá "+lista(m)+(rapPend?", después lo rápido":"");
   };
   try{ renderPanel(); if(marca34) barra34(); }catch(e){ console.error(e); }
+})();
+</script>
+
+<script id="b478-js">
+/* 59 (B4.78) velocidad: un toque dibuja la tabla una sola vez (antes 2 o 3) y el panel de la derecha una vez, un instante después. No cambia datos, reglas ni dibujo. Borrar este bloque lo revierte. */
+(function(){
+  let lote=0, pT=false, pP=false, tP=null;
+  const rt=renderTabla, rp=renderPanel;
+  renderTabla=function(){ if(lote){ pT=true; return; } return rt.apply(this,arguments); };
+  renderPanel=function(){ if(lote){ pP=true; return; } return rp.apply(this,arguments); };
+  function volcar(){
+    const t=pT, p=pP; pT=pP=false;
+    if(t) renderTabla();
+    if(p){ clearTimeout(tP); tP=setTimeout(()=>{ tP=null; renderPanel(); },120); }
+  }
+  const enLote=f=>function(){ lote++; try{ return f.apply(this,arguments); } finally{ if(--lote===0) volcar(); } };
+  ["rapSet","rapRevisar","revAmbas","pickAngle","pickPosition","revisarFila","revisarDelDia"].forEach(n=>{
+    if(typeof window[n]!=="function") return;
+    const w=enLote(window[n]);
+    switch(n){ case "rapSet": rapSet=w; break; case "rapRevisar": rapRevisar=w; break; case "revAmbas": revAmbas=w; break;
+      case "pickAngle": pickAngle=w; break; case "pickPosition": pickPosition=w; break; case "revisarFila": revisarFila=w; break; case "revisarDelDia": revisarDelDia=w; break; }
+  });
 })();
 </script>
 
