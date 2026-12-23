@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.75</title>
+<title>Señales B4.76</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.75 · 21/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.76 · 23/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -4920,19 +4920,19 @@ function pintarPanel34(mh,secs){
       n++; if(!i.ok&&i.k!=="op") faltan++;
       const a=`'${i.c}',${i.r.id}`, rap=i.k==="rap"||i.k==="oro"||(i.k!=="largo"&&i.r.rapido);
       const marca=u&&!i.ok&&i.k!=="op"&&!primero; if(marca) primero=true;
-      const sub=[KIND_TXT[i.c]||i.c,i.k==="rap"?i.razon:"",i.ok?"vista hoy":"",i.k==="largo"&&yaVisto(i.r)?"✓ "+yaVisto(i.r):""].filter(Boolean).join(" · ");
+      let q76=""; const sub=[KIND_TXT[i.c]||i.c,i.k==="rap"?i.razon:"",i.ok?"vista hoy":"",i.k==="largo"&&yaVisto(i.r)?"✓ "+yaVisto(i.r):""].filter(Boolean).join(" · ");
       const cls=i.k==="op"?"op":rap?"rap":"lar";
-      html+=`<div class="it ${cls}${i.ok?" ok ya":""}${marca?" primero":""}"><b>${n}</b><span class="n">${_escR(i.r.accion||i.r.nIQ||i.r.nBN)}<small>${sub}</small>${i.tarde?`<small class="tarde">${i.tarde}</small>`:""}</span>`+
+      html+=`<div class="it ${cls}${i.ok?" ok ya":""}${marca?" primero":""}"><b>${n}</b><span class="n">${_escR(i.r.accion||i.r.nIQ||i.r.nBN)}<small>${sub}</small>${(q76=typeof que76==="function"?que76(i):"")?`<small class="hz76 ${rap?"r":"l"}">${_escR(q76)}</small>`:i.tarde?`<small class="tarde">${i.tarde}</small>`:""}</span>`+
         (i.k==="oro"?'<span class="tp o">ORO</span>':"")+`<span class="tp${rap?" r":""}">${rap?"RÁPIDO":"LARGO"}</span>`+
         (i.k==="prog"?`<button onclick="mhSi(${a})">LA ABRÍ</button><button class="ch" onclick="openModal(${a})">REPROG.</button><button class="ch" onclick="mhNo(${a})">QUITAR</button>`
-         :`<button class="ch" onclick="openModal(${a})">INFO</button><button class="ir" onclick="irAccion(${a},'${i.k}')">ABRIR ▸</button>`)+`</div>`;
+         :`<button class="ch" onclick="openModal(${a})">ANALIZAR</button><button class="ir" onclick="irAccion(${a},'${i.k}')">ABRIR ▸</button>`)+`</div>`;
     });
     if(l.length>60){ faltan+=l.length-60; html+=`<div class="nada">y ${l.length-60} más</div>`; }
   });
   const d=new Date().getDay(), av=d===0?"Hoy no se opera.":d===6?"Hoy solo cripto.":"";
   const h=hechasHoy34(), pr=planRapido(), pie=pr.espera.length?`<div class="nada sub34">${pr.espera.length} de rápido pasaron a otro día por el tope de ${pr.cap}.</div>`:"";
   const y=mh.scrollTop;
-  mh.innerHTML=`<div class="cab34"><div class="cab"><span>PANEL DE ACCIÓN · ${faltan?"te faltan "+faltan:"al día"}</span><button onclick="mhCerrar()">CERRAR</button></div><div class="barra34"><i style="transform:scaleX(${h+faltan?h/(h+faltan):1})"></i></div><div class="sub34">${h} revisadas hoy${av?" · "+av:""}</div></div>`+(html||'<div class="nada">Nada pendiente. Podés descansar.</div>')+pie;
+  mh.innerHTML=`<div class="cab34"><div class="cab"><span>PLAN DE HOY · ${faltan?"te faltan "+faltan:"al día"}</span><button onclick="mhCerrar()">CERRAR</button></div><div class="barra34"><i style="transform:scaleX(${h+faltan?h/(h+faltan):1})"></i></div><div class="sub34">${h} revisadas hoy${av?" · "+av:""}</div></div>`+(html||'<div class="nada">Nada pendiente. Podés descansar.</div>')+pie;
   mh.scrollTop=y;
 }
 
@@ -5676,7 +5676,7 @@ body #hoy-bar button strong{font-weight:800;margin-left:4px;color:#fff}
   function vestir(){
     const f=document.getElementById("fab35"), l=document.getElementById("mh-btn"), s=bar.querySelector("small");
     if(f){ nodo(f,"ACCIONAR"); f.setAttribute("aria-label","Accionar: ir a la próxima señal pendiente"); }
-    if(l&&l.textContent!=="Pendientes") l.textContent="Pendientes";
+    if(l&&l.textContent!=="Plan de hoy") l.textContent="Plan de hoy";
     bar.querySelectorAll("button:not(#fab35):not(#mh-btn):not(#lado49)").forEach(b=>{
       const t=b.textContent;
       if(/^Largo: |^Rápido: /.test(t)&&!b.querySelector(".dp59")){ const i=t.indexOf(":"); b.innerHTML=`${t.slice(0,i)}<span class="dp59">:</span> <strong>${t.slice(i+2)}</strong>`; }
@@ -5691,7 +5691,7 @@ body #hoy-bar button strong{font-weight:800;margin-left:4px;color:#fff}
     b.apply(this,arguments);
     bar34.querySelectorAll("button").forEach(x=>{
       const t=x.textContent.trim();
-      const n={"✓ REV":"✓ Revisar","✔ LISTA":"✓ Hecha","INFO":"Detalle","SIGUIENTE ▸":"Siguiente ▸","PANEL":"Pendientes"}[t];
+      const n={"✓ REV":"✓ Revisar","✔ LISTA":"✓ Hecha","INFO":"Analizar","SIGUIENTE ▸":"Siguiente ▸","PANEL":"Plan de hoy"}[t];
       if(n) x.textContent=n;
       else if(t.startsWith("IR A ")) x.textContent="Ir a "+t.slice(5,6)+t.slice(6).toLowerCase();
     });
@@ -5859,7 +5859,7 @@ document.getElementById("acc34").addEventListener("click",e=>{
     /* la misma cuenta que usa sig34, así el nombre que se ve es el que se abre */
     const l=lista34(), pos=cola34.findIndex(i=>i.r===r);
     const sig=cola34.slice(pos+1).find(i=>l.some(x=>x.r===i.r))||l.find(i=>i.r!==r);
-    let arriba="No queda otra", nombre="Ver pendientes";
+    let arriba="No queda otra", nombre="Ver el plan";
     if(sig){
       nombre=sig.r.accion||sig.r.nIQ||sig.r.nBN;
       arriba=sig.c!==marca34.c?"Pasás a "+(sig.c==="Crypto"?"Cripto":sig.c):"Sigue";
@@ -6354,6 +6354,81 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
     return x;
   };
   k0=clave();
+})();
+</script>
+
+<style id="b476-css">
+/* 58 (B4.76) un toque no da la fila de rápido por revisada · ✓ Sin cambios / ✓ Listo · Analizar · Plan de hoy · cartel de qué hacer en cada fila. Borrar este bloque y su script lo revierte (los nombres están en b459 y en el dibujo del panel). */
+#mh .it .n small.hz76{font-size:11.5px;font-weight:800;margin-top:3px;letter-spacing:.1px}
+#mh .it .n small.hz76.r{color:var(--rap)}
+#mh .it .n small.hz76.l{color:var(--lar)}
+</style>
+<script id="b476-js">
+(function(){
+  const TFR=["1M","1S","1D","1H"], NOM={"1A":"1A","3M":"3M","1M":"1M","1S":"semana","1D":"día","1H":"hora"};
+  const tocado=(r,t)=>esHoy((r.v30||{})[t]);
+  const faltaR=r=>TFR.filter(t=>!tocado(r,t));
+  const lista=a=>a.length<2?a.join(""):a.slice(0,-1).join(", ")+" y "+a[a.length-1];
+  const modalAbierto=()=>{ const m=document.getElementById("modal"); return !!m&&m.classList.contains("open"); };
+
+  /* ===== A. en rápido, la fila queda hecha cuando tocaste hoy 1M, semana, día y hora, o con ✓ Sin cambios ===== */
+  const rs=rapSet;
+  rapSet=function(c,i,k){
+    const r=_opRow(c,i), t=String(k).slice(-2), antes=r?(rapDatos(r).ultimaRevision||""):"";
+    const x=rs.apply(this,arguments);
+    if(r&&TFR.includes(t)&&!esHoy(antes)&&faltaR(r).length){ rapDatos(r).ultimaRevision=antes; saveData(); renderTabla(); renderPanel(); }
+    cartel();
+    return x;
+  };
+
+  /* ===== B. el cartel del análisis dice exactamente qué casilleros faltan tocar hoy ===== */
+  function cartel(){
+    if(!modalAbierto()) return;
+    const r=_modalRow(), av=document.getElementById("av30"); if(!r||!r.rapido||!av) return;
+    const largo=venceHoy(r)&&!esHoy(r.ultimaRevision);
+    const f=[...(largo?["1A","3M"].filter(t=>!tocado(r,t)):[]),...(esHoy((r.rap||{}).ultimaRevision)?[]:faltaR(r))].map(t=>NOM[t]);
+    const txt=f.length?"Te falta tocar: "+lista(f):largo?"✓ Miraste todo · cerrá con REV LARGO + RÁPIDO":"✓ Analizada hoy";
+    if(av.textContent!==txt){ av.textContent=txt; av.classList.toggle("ok",!f.length); }
+  }
+  [["openModal"],["modalRapido"],["rapRevisar"],["revAmbas"]].forEach(([n])=>{
+    const f=window[n]; if(typeof f!=="function") return;
+    const w=function(){ const x=f.apply(this,arguments); try{ cartel(); }catch(e){ console.error(e); } return x; };
+    if(n==="openModal") openModal=w; else if(n==="modalRapido") modalRapido=w; else if(n==="rapRevisar") rapRevisar=w; else revAmbas=w;
+  });
+
+  /* ===== C. barra de abajo: ✓ Sin cambios si no tocaste nada, ✓ Listo si cambiaste algo ===== */
+  const b0=barra34;
+  barra34=function(){
+    b0.apply(this,arguments);
+    if(!marca34||marca34.k==="op") return;
+    const r=_opRow(marca34.c,marca34.id), b=bar34.querySelector("button.rev"); if(!r||!b) return;
+    const t=b.textContent.trim();
+    if(!/^(✓ Revisar|✓ REV|✓ REV RÁPIDO|✓ REV LARGO)$/.test(t)) return;
+    const rap=t==="✓ REV RÁPIDO"||(t!=="✓ REV LARGO"&&marca34.rap);
+    const n=rap&&TFR.some(x=>tocado(r,x))?"✓ Listo":"✓ Sin cambios";
+    if(b.textContent!==n) b.textContent=n;
+  };
+
+  /* ===== D. Plan de hoy: en cada fila, qué hacer, con un solo verbo ===== */
+  window.que76=function(i){
+    if(!i||i.ok||i.k==="prog"||!i.r) return "";
+    const r=i.r;
+    if(i.k==="op") return "Cargá el precio y mirá el próximo nivel";
+    const largoF=venceHoy(r)&&!esHoy(r.ultimaRevision);
+    if(i.k==="rap"||i.k==="oro"){
+      const f=faltaR(r), p=planRapido().m.get(r), tarde=p&&p.tarde;
+      if(tarde&&!tocado(r,"1S")) return (largoF?"Tocá 1A y 3M y mirá semana":"Mirá semana primero")+" · atrasada "+tarde+" días";
+      if(esOro(r)) return largoF?"Tocá 1A y 3M, después confirmá día y hora":"Confirmá día y hora y decidí si entrás";
+      if(!f.length) return "Cerrá con ✓ Listo";
+      const q=f.length===4?"1M, semana, día y hora":lista(f.map(t=>NOM[t]));
+      return largoF?"Tocá 1A y 3M, después "+q:(f.length===4?"Mirá ":"Te falta ")+q;
+    }
+    if(dirFromAngle(r.angulo1A)==="") return "Marcá 1A primero";
+    const rec=recientes27(r), m=["1A","3M","1M","1S"].filter(t=>!rec.includes(t)).map(t=>NOM[t]);
+    const rapPend=r.rapido&&!esHoy((r.rap||{}).ultimaRevision)&&!!(planRapido().m.get(r)||{}).enHoy;
+    return "Mirá "+lista(m)+(rapPend?", después lo rápido":"");
+  };
+  try{ renderPanel(); if(marca34) barra34(); }catch(e){ console.error(e); }
 })();
 </script>
 
