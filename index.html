@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=3"/>
 <link rel="icon" type="image/png" href="icon-512.png?v=3"/>
-<title>Señales B4.76</title>
+<title>Señales B4.77</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
 body{background:#1E1E1E;color:#fff;font-family:'Courier New',monospace;height:100vh;overflow:hidden;display:flex;flex-direction:column;}
@@ -527,7 +527,7 @@ td{border-bottom:1px solid #2a2a2a;}
 <div id="header">
   <div id="header-top">
     <span id="title">SEÑALES</span>
-    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.76 · 23/12/2026</span>
+    <span id="build-stamp" style="font-size:8px;color:#F0B90B;flex-shrink:0;">B4.77 · 23/12/2026</span>
     <input id="search" placeholder="Buscar REV o acción..." oninput="renderTabla()"/>
   </div>
   <div id="header-actions">
@@ -4876,7 +4876,8 @@ function planRapido(){
   const pend=todas.filter(i=>!i.hecha&&i.vence&&habil34(i.cat)).sort(orden);
   let cupo=Math.max(0,cap-todas.filter(i=>i.hecha&&i.n.p>0).length);
   const hoy=[], espera=[];
-  pend.forEach(i=>{ if(i.n.p===0) hoy.push(i); else if(cupo>0){ hoy.push(i); cupo--; } else espera.push(i); });
+  /* B4.77: oro y 1M cruzada (diarias y cada 5) nunca se corren por el tope; usan cupo, así lo demás espera primero */
+  pend.forEach(i=>{ if(i.n.p<=2){ hoy.push(i); if(i.n.p>0&&cupo>0) cupo--; } else if(cupo>0){ hoy.push(i); cupo--; } else espera.push(i); });
   const m=new Map(todas.map(i=>[i.r,i]));
   hoy.forEach(i=>i.enHoy=true); espera.forEach(i=>i.enEspera=true);
   return {todas,hoy,espera,cap,m};
@@ -4896,8 +4897,9 @@ function etiqueta34(cat,r){
 function resumenRapido(){ const p=planRapido(); return `RÁPIDO · ${p.hoy.length} para hoy de ${p.todas.length} · tope ${p.cap}`; }
 function seccionesRapido(tomar){
   const p=planRapido(), usar=f=>{ const t=tomar(x=>{ const i=p.m.get(x.r); return i&&i.enHoy&&f(i); });
-    return t.map(x=>{ const i=p.m.get(x.r); return {...x,k:"rap",p:i.n.p,d:i.d,razon:i.n.txt,tarde:tarde34(i)}; }).sort((a,b)=>a.p-b.p||b.d-a.d); };
-  return [["RÁPIDO · DIARIAS",1,usar(i=>i.n.p<=1)],["RÁPIDO · PARA HOY",0,usar(i=>i.n.p>1)]];
+    return t.map(x=>{ const i=p.m.get(x.r); return {...x,k:"rap",p:i.n.p,d:i.d,cada:i.n.cada,razon:i.n.txt,tarde:tarde34(i)}; }).sort((a,b)=>{ const at=x=>x.d===Infinity?9999:x.d-x.cada; return (!!b.tarde-!!a.tarde)||(at(b)-at(a))||a.p-b.p; }); };
+  /* B4.77: las de 1M cruzada (diarias y cada 5) van juntas y arriba; las más atrasadas primero */
+  return [["RÁPIDO · 1M CRUZADA",1,usar(i=>i.n.p<=2)],["RÁPIDO · PARA HOY",0,usar(i=>i.n.p>2)]];
 }
 rapGrupos=function(){
   const p=planRapido();
@@ -6419,6 +6421,8 @@ body.acc34 .aviso73{position:fixed;z-index:851;left:50%;bottom:88px;transform:tr
       const f=faltaR(r), p=planRapido().m.get(r), tarde=p&&p.tarde;
       if(tarde&&!tocado(r,"1S")) return (largoF?"Tocá 1A y 3M y mirá semana":"Mirá semana primero")+" · atrasada "+tarde+" días";
       if(esOro(r)) return largoF?"Tocá 1A y 3M, después confirmá día y hora":"Confirmá día y hora y decidí si entrás";
+      /* B4.77: con 1M cruzada, la revisión arranca por semana: ahí se ve si está la entrada */
+      if(p&&p.n.p===2&&!tocado(r,"1S")) return largoF?"Tocá 1A y 3M y mirá semana":"Mirá semana primero · buscá la entrada";
       if(!f.length) return "Cerrá con ✓ Listo";
       const q=f.length===4?"1M, semana, día y hora":lista(f.map(t=>NOM[t]));
       return largoF?"Tocá 1A y 3M, después "+q:(f.length===4?"Mirá ":"Te falta ")+q;
